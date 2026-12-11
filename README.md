@@ -25,6 +25,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Touch Chess](touch-chess.md)
 - [Portfólio](portfolio.md)
 - [Ganhar Dinheiro com IA (pesquisa)](ganhar-dinheiro-com-ia.md)
+- [YouTube Criador](youtube-criador.md)
 
 ## Como usar
 
