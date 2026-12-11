@@ -1,1 +1,34 @@
-# muse-spaces
+# Muse Spaces
+
+Prompts prontos para recriar, com o seu próprio assistente [Muse](https://muse.ai), os espaços (spaces) documentados aqui.
+
+Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar no Muse. Adapte nomes, cidade, trilhas de carreira e preferências ao seu caso — os textos são genéricos de propósito e não contêm dados pessoais de ninguém.
+
+## Espaços
+
+- [Aprendizado 80/20](aprendizado-80-20.md)
+- [Procurando Emprego](procurando-emprego.md)
+- [Monitor Cívico (transparência municipal)](monitor-civico.md)
+- [Contas por E-mail](contas-por-e-mail.md)
+- [Simulador de Entrevistas com IA](simulador-de-entrevistas-com-ia.md)
+- [Estúdio Criativo](estudio-criativo.md)
+- [GitHub Command Center](github-command-center.md)
+- [Cálculo de Investimento](calculo-de-investimento.md)
+- [Prompt Enhancer](prompt-enhancer.md)
+- [Humanização de Texto](humanizacao-de-texto.md)
+- [Diorama: O Esconderijo Subterrâneo da IA](diorama-esconderijo-da-ia.md)
+- [Cidade em Pixel Art](cidade-em-pixel-art.md)
+- [Galeria de Espaços Muse](galeria-de-espacos-muse.md)
+- [Fábrica de Histórias](fabrica-de-historias.md)
+- [Sub-30 Tracker](sub-30-tracker.md)
+- [Verdicts](verdicts.md)
+- [Touch Chess](touch-chess.md)
+- [Portfólio](portfolio.md)
+- [Ganhar Dinheiro com IA (pesquisa)](ganhar-dinheiro-com-ia.md)
+
+## Como usar
+
+1. Abra o arquivo do espaço que você quer.
+2. Copie o bloco de prompt da seção "Como recriar com o Muse".
+3. Cole no seu Muse e ajuste os detalhes entre parênteses.
+4. Teste o espaço gerado e peça ajustes no chat até ficar do seu jeito.
