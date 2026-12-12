@@ -33,3 +33,10 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 2. Copie o bloco de prompt da seção "Como recriar com o Muse".
 3. Cole no seu Muse e ajuste os detalhes entre parênteses.
 4. Teste o espaço gerado e peça ajustes no chat até ficar do seu jeito.
+
+## Versões públicas
+
+Dois espaços também existem como sites públicos, onde cada visitante usa a própria assinatura e os próprios limites do ChatGPT, com textos e lições separados por conta:
+
+- [learn.melky.tech](https://learn.melky.tech) — lições pelo princípio de Pareto, como o Aprendizado 80/20. Contato: learn@melky.tech
+- [humanize.melky.tech](https://humanize.melky.tech) — humanização de textos de IA, como o Humanização de Texto. Contato: humanize@melky.tech
