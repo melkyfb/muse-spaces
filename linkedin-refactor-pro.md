@@ -22,7 +22,7 @@ Navegação e layout:
 
 Biblioteca & Provas (Fonte Única da Verdade):
 - Subir e gerenciar a base pessoal de evidências: PDF exportado do próprio LinkedIn ("Salvar como PDF"), currículos (PDF, DOCX, TXT e MD) com extração de texto, e texto colado de projetos, entregas e conquistas.
-- Importação opcional por URL do LinkedIn usando o navegador automatizado ou busca do Muse quando o LinkedIn permitir acesso; se bloquear, exigir login ou retornar dados incompletos, exibir aviso claro e acionar fallback imediato para upload de PDF ou texto colado, sem travar o fluxo.
+- Importação opcional por URL do LinkedIn usando o navegador automatizado do Muse em modo somente leitura: campo aceita URL completa ou só o usuário (salvo e pré-preenchido), botão "Importar pelo navegador" abre o perfil e importa headline, Sobre, experiências, skills, destaques, formação e certificações como versão + documento de prova; botão "Importar minha conta logada", link "Abrir no LinkedIn", status ao vivo com atualização automática, cancelar, tentar de novo e histórico. Se o LinkedIn bloquear, exigir login ou retornar dados incompletos, exibir aviso claro explicando o desbloqueio (pedir ao Muse no chat "abra o LinkedIn no navegador", entrar uma vez e tocar em Tentar de novo) e acionar fallback imediato para upload de PDF ou texto colado, sem travar o fluxo.
 - Gerenciar versões salvas do perfil por trilha tech e por idioma, com data de atualização, duplicação de versão, edição e exclusão.
 
 Diagnóstico & Score Recruiter:
