@@ -26,6 +26,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Portfólio](portfolio.md)
 - [Ganhar Dinheiro com IA (pesquisa)](ganhar-dinheiro-com-ia.md)
 - [YouTube Criador](youtube-criador.md)
+- [Taverna RPG](taverna-rpg.md)
 
 ## Como usar
 
