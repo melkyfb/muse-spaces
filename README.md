@@ -28,6 +28,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [YouTube Criador](youtube-criador.md)
 - [Taverna RPG (RPG de mesa com IA como Mestre e mundo vivo)](taverna-rpg.md)
 - [Método de Pareto para Estudos](metodo-de-pareto-para-estudos.md)
+- [LinkedIn Refactor Pro (auditoria e refatoração do perfil ancorada em provas)](linkedin-refactor-pro.md)
 
 ## Como usar
 
