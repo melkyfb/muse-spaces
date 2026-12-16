@@ -26,7 +26,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Portfólio](portfolio.md)
 - [Ganhar Dinheiro com IA (pesquisa)](ganhar-dinheiro-com-ia.md)
 - [YouTube Criador](youtube-criador.md)
-- [Taverna RPG](taverna-rpg.md)
+- [Taverna RPG (RPG de mesa com IA como Mestre e mundo vivo)](taverna-rpg.md)
 - [Método de Pareto para Estudos](metodo-de-pareto-para-estudos.md)
 
 ## Como usar
