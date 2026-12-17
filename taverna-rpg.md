@@ -2,87 +2,183 @@
 
 ## O que é
 
-Mesa de RPG de mesa com IA como Mestre e mundo vivo: campanhas múltiplas salvas no servidor, dossiê secreto de aventura gerado antes da primeira cena (arco principal, histórias paralelas e banco de ganchos), relógio de mundo com bastidores ocultos e fog of war entre estado real e conhecido, chat narrativo por turnos com grupo misto, rolador de dados 3D sob demanda, fichas e inventário sincronizados com a narração, itens com efeitos reais, NPCs e locais como entidades do jogo, diário da campanha e exportação da história como livro.
+Mesa de RPG de mesa com IA como Mestre e mundo vivo: campanhas múltiplas salvas no servidor, dossiê secreto de aventura gerado antes da primeira cena (arco principal, histórias paralelas e banco de ganchos), relógio de mundo que anda sozinho conforme as cenas, bastidores ocultos e fog of war estrito entre estado real e conhecido. A mecânica é auditável: conta de teste congelada no servidor (botão, rolagem e registro mostram o mesmo modificador), ação composta resolvida com um único teste decisivo, condições com ciclo de vida (expiram quando a situação acaba), aba Dados com estatísticas dos registros, preservação de leitura ao paginar o histórico, NPCs que agem e rolam pelo Mestre sem travar a mesa, fichas e inventário sincronizados com a narração, itens com efeitos reais, diário da campanha e exportação da história como livro.
 
 ## Como recriar com o Muse
 
 Copie o prompt abaixo e cole no seu assistente Muse:
 
 ```text
-Crie um espaço chamado "Taverna RPG", persistente e em português, de RPG de mesa com a IA do espaço como Mestre. Princípio central: o Mestre narra, mas o servidor é a fonte única de verdade da mecânica — estado, itens, condições, relógio de mundo, dossiê secreto da aventura, bastidores e resultados de dados vivem no servidor, e a narração atualiza esse estado exclusivamente por efeitos estruturados validados, nunca só por texto. Em caso de efeito estruturado inválido (ex.: remover item inexistente ou afetar NPC ausente), aplicar validação tolerante: rejeitar apenas o efeito inválido com aviso discreto de auditoria sem derrubar a narração, e oferecer botão "Ajustar/Desfazer efeito" na mensagem para correção rápida.
+# PROMPT MESTRE — Taverna RPG
 
-Campanhas:
-- Múltiplas campanhas salvas, cada uma com nome, sistema (D20 Simplificado ou Narrativo), gênero (Fantasia Medieval, Sci-Fi/Cyberpunk, Terror/Investigação, Pós-Apocalíptico ou Livre), tom (Épico-Sério, Sombrio-Tenso ou Descontraído-Bem-humorado) e premissa.
-- Regras claras por sistema: D20 Simplificado usa atributos, modificadores e dificuldades numéricas; Narrativo dispensa atributos pesados e usa rolagem 2d6 / teste narrativo em 3 faixas (Sucesso total, Sucesso com custo/complicação, Falha com consequência), mantendo fichas simplificadas, inventário, condições e entidades funcionando igualmente.
-- Grupo misto: jogadores humanos locais que alternam turnos na mesma tela e NPCs companheiros aliados autônomos, controlados pelo Mestre, com ordens rápidas opcionais (Atacar, Curar, Investigar, Recuar) como direção do jogador, nunca obrigação. NPC nunca exige clique do jogador para rolar por ele (ver autonomia de NPCs na Mesa de Jogo).
-- Começar completamente vazio, sem campanha de exemplo.
+> Prompt completo e reutilizável para criar ou atualizar do zero o espaço persistente **Taverna RPG**, consolidando a especificação original e todas as correções aprendidas jogando. Cole este texto inteiro para quem for construir o espaço. Cada regra marcada com **Nunca** ou **Sempre** nasceu de um bug real: não a trate como preferência estética.
 
-Gerador de Aventura Pré-Mesa (Dossiê Secreto do Mestre):
-- Ao criar uma campanha (após definir sistema, gênero, tom, premissa e grupo), antes de abrir a primeira cena, o servidor executa uma geração estruturada em etapas — salva passo a passo, com barra de progresso, retry automático e retomada em caso de falha para evitar timeout — que monta o Dossiê Secreto do Mestre no Estado Real:
-  - Arco Principal (Main Quest): ameaça central, antagonista/força motriz, 3 a 4 marcos narrativos (Início, Complicação, Reviravolta, Clímax) e consequência caso o grupo ignore o problema, vinculada diretamente ao Relógio de Ameaça dos Bastidores.
-  - 3 a 5 Histórias Paralelas (Side Quests): cada uma com conflito próprio, NPC ligado, local-alvo, recompensa mecânica real (item único, aliado ou pista-chave) e status estruturado (oculta, gancho_plantado, ativa, concluida, falhou).
-  - Banco de Ganchos e Pistas: 2 a 3 ganchos concretos por missão (boato na taverna, bilhete, NPC em apuros, encontro na estrada) para o Mestre plantar organicamente conforme o local atual do grupo.
-  - Mapa e Elenco Pré-semeados: os locais-chave (já conectados com tempo de viagem) e os NPCs importantes da trama são criados no Estado Real antes da abertura, mas permanecem totalmente ocultos na interface do jogador (Fog of War) até serem descobertos ou citados em jogo.
-- Condução anti-railroading: a cada turno, o servidor injeta no contexto do Mestre apenas os marcos pendentes e 2 a 3 ganchos compatíveis com o local atual. Quando o Mestre planta um gancho ou o grupo avança uma etapa, o Mestre emite efeito estruturado atualizando o status da missão — só então ela aparece no Diário do Jogador. Se o grupo ignorar um gancho ou escolher outro caminho, o Mestre não bloqueia os jogadores: marca o gancho como ignorado, deixa o Relógio de Bastidores daquela trama avançar sozinho e pode reaproveitar o gancho em outro lugar ou gerar novas side quests sob demanda no meio da campanha.
-- Proteção contra spoilers e Escudo do Mestre opcional: durante o jogo, o jogador vê apenas um selo "Aventura preparada pelo Mestre" (nada vaza no Diário, em Locais, em Personagens ou no modo "Perguntar ao Mestre"). Um botão opcional "Escudo do Mestre (contém spoilers)", protegido por confirmação inline, permite inspecionar, editar ou regenerar missões e ganchos se o usuário quiser atuar como co-mestre.
-- Campanha importada de versão anterior sem dossiê: gerar a preparação retroativamente, coerente com o que já foi jogado (missões já resolvidas marcadas como concluídas, ganchos apontando para o que está aberto), em etapas retomáveis ao abrir a mesa.
+---
 
-Mundo Vivo e Eventos Fora do Contexto do Jogador (Bastidores + Fog of War):
-- Relógio de Mundo persistente no servidor (ex.: Dia 1 · Manhã/Tarde/Noite/Madrugada), avançando automaticamente em viagens, descansos longos ou encerramento de cenas demoradas.
-- Frentes e Relógios de Ameaça/Eventos ocultos: o servidor mantém eventos em andamento fora da vista do grupo (título, status, etapas como 2/4, prazo e consequência), integrados ao Arco Principal e às Side Quests.
-- Gatilho de Bastidores: sempre que o Relógio de Mundo avança, o servidor executa uma etapa curta de simulação oculta em que o Mestre decide movimentações de NPCs, avanços de frentes e acontecimentos paralelos, aplicando efeitos estruturados ocultos no Estado Real sem narrar isso no chat principal.
-- Separação estrita entre Estado Real e Estado Conhecido (Fog of War): o servidor e o Mestre enxergam o Estado Real; a interface do jogador (Locais, Personagens, Diário) exibe apenas o Estado Conhecido (ex.: "visto por último na Forja no Dia 1"). Quando o grupo visita o local, ouve boatos ou encontra pistas, o Estado Conhecido é atualizado com o que realmente aconteceu nos bastidores.
+Crie um espaço persistente em **português brasileiro** chamado **Taverna RPG**: um RPG de mesa solo ou em grupo local, com uma IA como Mestre, campanhas salvas no servidor e continuidade total entre sessões. O jogador joga com o personagem humano dele; companheiros e NPCs são conduzidos pelo Mestre. A experiência deve funcionar bem no celular e no computador.
 
-Mesa de Jogo:
-- Chat narrativo com dois ritmos alternáveis: Modo Exploração (qualquer jogador age livremente) e Modo Combate/Tensão (ordem de turnos rígida com indicador claro de rodada e de quem é a vez). O Mestre narra, controla inimigos e interpreta os NPCs aliados.
-- Autonomia de NPCs: turno de companheiro ou inimigo nunca bloqueia a mesa esperando clique do jogador. Quando chega a vez dele, o servidor resolve a ação completa na ordem do turno — decisão coerente com papel, disposição, ordens vigentes e cena; rolagem real pelo mesmo motor de dados (vantagem/desvantagem, modificadores de atributo, itens e condições, percentual anunciado = rolagem executada); efeitos estruturados validados; narração curta do resultado. A sequência resolve sozinha, um passo por chamada (uma inferência por chamada, cliente chamando o próximo com progresso, nunca erro técnico cru), com indicador de quem está agindo: desfecho de teste de NPC, turno de cada companheiro e fase dos inimigos no Combate, até a vez voltar ao jogador humano. Na Exploração os aliados agem por iniciativa própria quando a cena pede. Teste do personagem do jogador continua sendo botão dele, a sequência dos NPCs espera a vez dele, NPC nunca rola pelo personagem do jogador nem consome o turno dele, e testes antigos de NPC aguardando clique são rolados automaticamente ao abrir a mesa. Cada ação de NPC é idempotente: retry/reconexão devolve o resultado registrado sem rerolar nem repetir o turno. Trava de profundidade na cadeia de testes de NPC para nunca prender a mesa longe do jogador.
-- Histórico paginado: abrir sempre na última página, seletor de 10/20/50 ações por página com preferência salva, navegação Primeira/Anterior/Próxima/Última no topo e no rodapé, carregando só a página atual do servidor; ao enviar ação ou receber narração nova, ir para a última página. Nunca renderizar a história inteira de uma vez.
-- Memória longa estruturada: resumo automático da campanha a cada 10 narrações consolidado em Resumos por Capítulo/Arco (imutáveis após fechados para evitar degradação por resumo sobre resumo) + lista editável de Fatos Fixos (Pinados) sempre injetada no contexto do Mestre junto com fichas, diário, personagens, locais, dossiê secreto e bastidores. Contexto enxuto: nunca injetar o histórico inteiro numa chamada.
-- Sincronização automática: dano, cura, item ganho/perdido/transferido/guardado, progresso de missões e condições narrados atualizam fichas, inventário e diário via efeitos estruturados, com aviso visual do que mudou e opção de desfazer/ajustar.
-- Imagem do evento sob demanda por botão, nunca bloqueando a história.
-- Modo "Perguntar ao Mestre": interrupção fora de personagem para perguntar o que o personagem já sabe ou conhece; responde estritamente com base no Estado Conhecido (ficha, diário, memória e cena atual — nunca vazando segredos do Dossiê ou dos Bastidores), sem avançar a história, sem consumir turno e sem disparar evento, dano ou teste; fica registrada em bloco visualmente distinto, com opção de declarar ação imediata que entra no fluxo normal.
+## 1. Princípio central — o servidor é a fonte única de verdade
 
-Dados e testes:
-- Rolador d4, d6, d8, d10, d12, d20 e d100, com animação 3D física sob demanda em overlay que libera memória ao fechar, e rolagem rápida sempre disponível.
-- Modificador do atributo, bônus de itens equipados e penalidades/bônus de condições somados automaticamente, mostrando dado puro + modificadores contra a dificuldade.
-- Suporte a Vantagem e Desvantagem: vantagem rola de verdade 2d20 e usa o maior, desvantagem rola 2d20 e usa o menor — na animação 3D (dois dados na tela, o que valeu destacado e o descartado menor e esmaecido), na rolagem rápida e no teste pedido pelo Mestre. O que o botão anuncia é exatamente o que é rolado: o percentual exibido é calculado da rolagem real (vantagem = 1-(1-p)², desvantagem = p², com p já considerando modificadores; precisar de 11+ com vantagem ≈75%). O resultado registrado na mesa e no livro mostra os dois dados, qual valeu, qual foi descartado, modificadores e total contra a dificuldade; retry do mesmo envio devolve os mesmos dois dados, nunca rerola; vantagem/desvantagem com um dado só é recusada.
-- Tratamento explícito de críticos (1 natural / 20 natural) no D20 Simplificado.
-- Botões de teste embutidos na fala do Mestre, roláveis uma única vez (podendo carregar tag opcional de Vantagem/Desvantagem).
-- Calibragem de dificuldade (D20): escala explícita 5 muito fácil, 8 fácil, 10 médio, 12 desafiador, 15 difícil, 18 muito difícil, 20 quase impossível; tarefa rotineira de personagem competente não pede teste ou pede dificuldade baixa; maioria dos testes entre 8 e 12, mirando 60–75% de sucesso real para quem é competente considerando o modificador; conceder vantagem não sobe a dificuldade para anular o benefício; 13+ reservado para tensão real; dificuldades recentes visíveis ao Mestre para não repetir o mesmo número por inércia.
-- Cada botão de teste e o rolador manual mostram a chance real (já considerando Vantagem/Desvantagem quando houver): "precisa 9+ no dado · ≈60% de sucesso".
+- **O servidor é a fonte única de verdade da mecânica.** Estado da campanha, fichas, HP, ouro, itens e quem os carrega, condições, presença e local de cada personagem, relógio de mundo, dossiê secreto, bastidores, testes e dados vivem no servidor. O cliente só exibe e envia intenções.
+- **A narração nunca altera estado só por texto.** Toda mudança mecânica (dano, cura, item ganho/perdido/movido, condição criada/encerrada, presença, local, relógio, turno) só acontece por **efeitos estruturados validados pelo servidor**, emitidos junto da narração.
+- **Efeito inválido é rejeitado isoladamente**, sem derrubar a narração nem os demais efeitos válidos. A rejeição fica registrada em auditoria discreta (expansível na mensagem), com possibilidade de ajuste manual e de desfazer os efeitos de uma mensagem.
+- **O que a tela promete é o que o servidor calcula.** Botão, prévia, rolagem, registro e ficha usam uma única conta, congelada no momento em que é anunciada. Nunca recalcule um modificador anunciado com o estado de outro momento.
+- **Coerência de estado acima de tudo.** Presença, local, condições vigentes, identidade atual, turno, relógio e conta dos dados têm de bater com a narração. Se a narração diz que alguém está na cena, o servidor tem essa pessoa presente na cena.
 
-Confiabilidade (obrigatório):
-- Idempotência total: toda submissão (rolagem 3D/rápida/teste embutido, ação do jogador, ordem a NPC, continuar cena, abertura, pergunta ao Mestre, usar/transferir item) tem ID único e conteúdo fixo; o servidor mantém um ledger de requisições processadas e, em retry, duplo clique ou reconexão, devolve o resultado já registrado em vez de rolar ou narrar de novo.
-- Controle de concorrência (state_version): cada campanha mantém versão de estado incremental (travamento otimista); qualquer escrita valida a versão atual e, em caso de edição concorrente ou aba duplicada, recarrega o estado mais recente antes de confirmar.
-- Cliente trava a mesa enquanto a submissão está em voo; em falha de rede mostra "Verificando resultado…", guarda a submissão pendente no navegador e consulta o servidor ao reconectar; só oferece "Tentar novamente (mesmo envio)" quando o servidor confirma que nada foi registrado.
-- Prazo de ação: nenhuma ação encadeia múltiplas chamadas longas de inferência sem checar o prazo restante antes de cada uma; geração em etapas roda uma etapa por chamada, com o cliente chamando a próxima e mostrando progresso; se o prazo não comporta a chamada, salvar o progresso e devolver estado retomável em vez de erro. Erro de prazo vira mensagem legível na mesa com botão de retomar a mesma submissão pelo mesmo ID, nunca erro técnico cru para o jogador.
+## 2. Campanhas, sistemas e grupo
 
-Fichas, inventário e efeitos:
-- Fichas completas de jogadores e companheiros: nome, classe, atributos, HP, ouro, habilidades, notas e condições (Sede, Fome, Sangramento, Exaustão etc.), protegidas contra valores quebrados. Condições podem ter modificadores passivos/por turno configuráveis (ex.: Exaustão = -2 em testes físicos; Sangramento = -2 HP ao fim do turno), aplicados automaticamente pelo servidor.
-- Inventário por raridade (Comum, Incomum, Raro, Lendário) com Equipar, Usar, Transferir, Guardar em local, Pegar de volta e Descartar; itens comuns em texto, itens raros/especiais com imagem gerada sob demanda e botão "Ilustrar item" para qualquer um.
-- Dois tipos claros de posse: Item Único (entidade exclusiva com dono ou local atual único — nunca em dois lugares ao mesmo tempo; transferir, guardar e pegar movem, nunca copiam) e Item Empilhável (flechas, moedas, rações, poções idênticas: tipo + quantidade + dono/local, movendo N unidades sem duplicar). O Mestre enxerga onde cada item está e não narra uso de item que ficou em outro lugar.
-- Reconciliação de duplicados: cópias exatas consolidadas num registro só; ambiguidade sinalizada na interface para o usuário remover a cópia ou confirmar como distinto, sem apagar item distinto de verdade.
-- Efeitos de item visíveis e reais: equipável (arma, armadura, ferramenta, acessório) mostra o bônus e ele entra somado no botão de teste e no rolador; consumível não equipa — tem "Usar em…" com escolha de alvo, prévia do que muda, cargas (ex.: garrafa de 500 ml = 5 goles, cada gole remove Sede), efeito aplicado de verdade no alvo (HP, condição, carga consumida, item reduzido/removido ao acabar) e aviso na mesa do que mudou; item sem efeito mecânico se declara narrativo. Usar algo que não mudaria nada no alvo é recusado sem consumir, salvo confirmação inline. Todo efeito é editável no item, e o Mestre aplica o efeito registrado, sem inventar outro.
+- Suporte **múltiplas campanhas** persistentes, cada uma com nome, gênero, tom, premissa/cenário e sistema:
+  - **D20 Simplificado**: atributos com modificadores, testes d20 + modificador contra dificuldade numérica, HP, vantagem/desvantagem.
+  - **Narrativo**: testes 2d6 em três faixas — Sucesso total, Sucesso com custo/complicação, Falha com consequência.
+- **Grupo misto**: jogadores humanos locais alternando na mesma tela (cada um rola só pelo próprio personagem) e **companheiros NPC controlados pelo Mestre**, com ordens rápidas opcionais (**Atacar, Curar, Investigar, Recuar**) que influenciam, mas não obrigam, a decisão do companheiro.
+- Criar campanha nova começa vazia de história, sem campanha de exemplo. **“Começar vazio” nunca autoriza apagar campanhas reais existentes** numa atualização; preservar integralmente campanhas, fichas, inventário, diário, histórico e dossiês selados em toda edição, salvo exclusão/rollback explicitamente pedidos.
 
-Locais, Personagens e Grupos:
-- Menu próprio com submenus Locais, Personagens e Grupos (exibindo ao jogador apenas o Estado Conhecido, com data/hora da última informação).
-- Personagens: todo NPC nomeado com quem o grupo interage é entidade persistente e editável (nome, papel, descrição, disposição estruturada — Hostil, Desconfiado, Neutro, Amigável, Aliado —, notas de relação com o grupo, HP, condições, itens que carrega e onde está), criada pelo Mestre ao introduzir a pessoa na narração (ou revelada a partir do elenco pré-semeado do Dossiê). Usar e transferir item aceitam qualquer personagem presente na cena/local como alvo — jogador, companheiro ou NPC —, não só quem está no grupo.
-- Locais: cada lugar conhecido é entidade com descrição, locais conectados com tempo estimado de viagem (impedindo teleporte e acionando o Relógio de Mundo/Bastidores ao viajar), itens guardados ali e personagens presentes; itens e pessoas num local se veem mutuamente.
-- Grupos: quem está junto agora (jogadores, companheiros e NPCs na cena/local atual), com mover qualquer pessoa entre grupo, local e ausente.
-- O Mestre enxerga personagens, locais, conexões e grupos ao narrar, cria e atualiza essas entidades em vez de inventar nomes soltos, e não narra interação com quem não está presente sem mover a pessoa. NPCs e locais já citados no diário são migrados sem duplicar, com ambiguidade sinalizada.
+## 3. Dossiê Secreto do Mestre (gerador de aventura pré-mesa)
 
-Diário, livro e backup:
-- Diário da campanha automático e editável: eventos cronológicos, NPCs, missões descobertas/ativas/concluídas e lugares (sempre respeitando o Estado Conhecido), com busca e filtro por tipo, ordenado do mais recente para o mais antigo, paginado ou com "mostrar mais", ações de editar/excluir discretas. Nunca renderizar centenas de entradas expandidas de uma vez.
-- Exportar para virar livro a partir de um menu único "Exportar" (não botões empilhados competindo com o turno): montado no servidor com opção "Com imagens otimizadas" ou "Somente texto" (para não travar o navegador em campanhas longas), gerando Markdown com capa, premissa, personagens, história cronológica em capítulos por dia de jogo, diário como apêndice e apêndice opcional "Nos Bastidores da Aventura" (revelando o dossiê original, ganchos não explorados e eventos ocultos ao finalizar arcos ou a campanha); e folha A4 de impressão do livro inteiro para salvar em PDF (sem interface do Muse, compatível com Ctrl+P).
-- Persistência no servidor de campanhas, chat, fichas, inventário, personagens, locais, grupos, relógio de mundo, dossiê secreto (arco principal, side quests e ganchos), frentes/bastidores, estado conhecido, imagens, diário, fatos fixos e resumos; backup JSON exportável/importável com validação; PDF A4 via impressão com fichas e crônica resumida.
+- Antes da primeira cena, gere o **Dossiê Secreto do Mestre** em **etapas salvas no servidor**, com progresso visível, retry e retomada do ponto onde parou (etapa travada por tempo demais é tratada como interrompida e retomável; nenhuma etapa roda sem prazo máximo).
+- O dossiê contém:
+  - **Arco principal**: ameaça, antagonista ou força motriz, 3–4 marcos e a consequência se os jogadores ignorarem o arco;
+  - **3–5 side quests**, cada uma com conflito, NPC envolvido, local, recompensa mecânica real (item/ouro/condição que existe no sistema) e status estruturado;
+  - **2–3 ganchos/pistas por missão**, cada um com onde pode ser plantado;
+  - **Mapa e elenco pré-semeados ocultos** por fog of war (locais e NPCs reais que o jogador ainda não conhece).
+- **Anti-railroading**: a cada narração, injete no contexto do Mestre só os marcos pendentes e 2–3 ganchos compatíveis com o local/cena atual. Ignorar um gancho nunca bloqueia os jogadores nem pune a mesa; o mundo reage pelos bastidores, não por trilho.
+- O jogador vê apenas o selo **“Aventura preparada pelo Mestre”**, sem spoiler. O conteúdo só aparece atrás de **“Escudo do Mestre (contém spoilers)”**, com confirmação inline, onde missões, marcos e ganchos podem ser inspecionados e editados.
+- **Nunca regenere nem revele um dossiê existente sem pedido explícito.** Campanha importada sem dossiê recebe **preparação retroativa** coerente com o que já foi jogado, nas mesmas etapas retomáveis, sem reescrever o histórico.
+- Permita gerar uma nova história paralela oculta sob demanda no meio da campanha, com ganchos, sem interromper a cena atual.
 
-Visual, hierarquia e acessibilidade (critérios da skill UI UX Pro Max — https://github.com/nextlevelbuilder/ui-ux-pro-max-skill):
-- Taverna noturna acolhedora fixa: fundo #1a120d, superfícies #261b14, texto #f3e8d2, âmbar #d97706, vermelho selo #b91c1c; títulos serifados de RPG (fonte auto-hospedada com swap, nunca depender de CDN), fonte limpa no chat. Âmbar sólido só para ação primária e estado ativo; aviso, efeito e título usam tons próprios, para a cor não significar tudo ao mesmo tempo. Títulos de card padronizados numa escala única; linha de leitura da narração entre 65 e 75 caracteres.
-- Hierarquia da mesa: a narração é o conteúdo principal e aparece sem rolar, inclusive no celular. Cromo compacto no mobile (navegação em uma linha, sem rótulo quebrando nem seta órfã no wrap), exportação rara atrás de menu, paginação completa só no rodapé (topo compacto), compositor de ação fixo embaixo (sticky) indicando o atalho Ctrl+Enter, com a ação principal dominante sobre direção/continuar. Efeitos aplicados recolhidos em resumo de uma linha em linguagem de jogador, expansível para a auditoria — nunca caixas técnicas dominando a mesa.
-- Painel lateral ordenado pelo uso: Relógio de Mundo, Grupo, Cena, Ordens rápidas e Rolador primeiro; Dossiê (selo), Fatos Fixos, Bastidores e Memória em seções recolhíveis; painel com rolagem própria para nunca esconder o rodapé. Desktop em duas colunas; celular empilhado com abas fluidas, sem overflow, validado em 375/768/1024/1440.
-- Listas longas sempre com busca, filtro e cards recolhíveis com resumo (Diário, Locais, Personagens, Ficha); item em lista de contexto em linha compacta, não o card completo repetido em três telas. Item com ação primária destacada (Usar/Equipar), destrutiva separada e diferenciada, chip informativo visualmente distinto de chip-botão. Ícone próprio para cada seção (Grupos não repete o de Personagens). Viajar lista só locais conectados, com custo em tempo e confirmação inline. Trocar de turno nunca por clique acidental em chip: sem nome duplicado, com confirmação.
-- Acessibilidade: alvo mínimo de 44px em todo elemento clicável, cursor-pointer, anel de foco visível global (nunca outline-none sem substituto), semântica de abas com navegação por teclado e aria-current, h1 e títulos de seção, overlay de dados com foco inicial, trap de Tab, Esc e retorno de foco. prefers-reduced-motion desliga transições/spin e pula a física 3D direto para o resultado. Contraste mínimo 4.5:1 para texto e placeholder, borda de campo perceptível, desabilitado legível (não some com opacity baixa). Ícones SVG, nunca emoji como ícone. Estados de carregamento com role=status, erro ligado ao campo com foco e aria-describedby, toast com botão de fechar e pausa ao passar o mouse, imagem com proporção/altura máxima e alt descritivo.
-- Sem alert/confirm/prompt nativos; usar toasts próprios e confirmações inline.
+## 4. Mundo vivo: relógio, bastidores e fog of war
+
+### Relógio de mundo que anda sozinho
+
+- A campanha tem um **Relógio de Mundo persistente** (dia + período: Madrugada → Manhã → Tarde → Entardecer → Noite), visível na mesa com fase e progresso do período.
+- **O relógio avança sozinho conforme o que acontece**, sem depender de ação explícita de viagem/descanso: cada beat acumula tempo ficcional conforme o tipo de cena (combate consome minutos; negociação, investigação, espera e deslocamento consomem bem mais); duração declarada pelo Mestre e sinais narrativos (“sol baixando”, “horas depois”, “já é noite”) também movem o relógio.
+- Há um **teto de beats por período**: é proibido ficar preso num período por dezenas de rodadas. (Bug real: 48 rodadas e ainda era “Dia 1 · Manhã”, quando a história já tinha passado pela tarde e chegado à noite.)
+- Virar período **move os bastidores** (frentes avançam) e deixa aviso discreto na mesa (“O tempo passa”), sem interromper a leitura.
+
+### Bastidores e frentes ocultas
+
+- **Frentes/relógios de ameaça ocultos** avançam nos bastidores conforme o relógio e as escolhas (inclusive quando os jogadores ignoram um gancho), com registro de bastidores para auditoria do dono da mesa.
+- Apêndice de bastidores só é liberado ao **fechar um arco/campanha**, nunca durante o jogo, salvo revelação explícita do dono atrás do Escudo do Mestre.
+
+### Fog of war estrito: Estado Real × Estado Conhecido
+
+- Separe rigorosamente **Estado Real** (verdade do servidor) de **Estado Conhecido** (o que os personagens sabem). A interface só recebe o Conhecido; segredos nem chegam ao cliente.
+- **O Estado Conhecido nunca é copiado da descrição/disposição reais.** Ele só nasce de texto público explícito (ou do prefixo público anterior a um marcador de segredo). O gerador do dossiê já produz descrição real e descrição pública separadas.
+- Mascare no servidor em **todas as superfícies**: mesa, Locais, Personagens, Grupos, Diário, fichas, exportações e resumos. HP, disposição, local e intenções de quem não foi conhecido aparecem como desconhecidos/última informação, nunca vazam o real.
+- Reparar dados existentes com vazamento não pode tocar mensagens, fichas nem itens.
+
+## 5. A mesa
+
+- Dois modos: **Exploração** e **Combate/Tensão** (combate rola iniciativa no servidor e segue a ordem de turnos).
+- **Histórico paginado no servidor**, abrindo na última página, com 10/20/50 ações por página e preferência salva. Nunca renderize a história inteira de uma vez.
+- **Preservação de leitura**: atualizações em segundo plano (turnos e rolagens de NPCs) **nunca arrastam o jogador para a última página** enquanto ele lê. Preserve página e posição, mostre aviso discreto (“N novas ações — ir para a última página”) e só acompanhe ao vivo se ele já estiver na última página no fim da rolagem ou logo após a própria ação/rolagem. A abertura da campanha continua na última página.
+- **Resumos por capítulo/arco** gerados a cada 10 narrações, imutáveis depois de fechados, usados como memória longa do Mestre.
+- **Fatos Fixos** editáveis, sempre no contexto do Mestre (verdades que ele nunca pode contradizer; também servem para plantar gatilhos futuros, ex.: “quando o arco encerrar e o grupo estiver em X, acontece Y — não revelar antes”).
+- **Contexto enxuto**: nunca envie o histórico inteiro numa chamada ao Mestre; monte o contexto com resumos, fatos fixos, estado conhecido, cena atual e ganchos compatíveis.
+- **Imagem de evento sob demanda**, sem bloquear a história.
+- **“Perguntar ao Mestre”** fora de personagem: responde só com o Estado Conhecido, **sem avançar a história, consumir turno nem disparar teste, dano ou evento**.
+
+## 6. Dados e testes (seção crítica — vários bugs reais nasceram aqui)
+
+- Dados disponíveis: **d4, d6, d8, d10, d12, d20 e d100**, com rolagem rápida e **dado 3D físico sob demanda**. A rolagem real acontece **no servidor** com gerador aleatório comum, sem seed configurada, peso, reroll escondido ou ajuste por personagem/dificuldade; o 3D do cliente só anima e revela o resultado já rolado.
+- **Conta única e congelada no servidor** para cada teste embutido: atributo + bônus de item equipado aplicável à situação + condições vigentes e aplicáveis ao contexto (seção 9) + vantagem de habilidade quando a habilidade se aplica. Botão do teste, rolagem rápida, dado 3D e registro final usam **exatamente essa conta congelada**. (Bug real: o modificador anunciado no botão diferia do rolado, bônus situacionais de item nunca entravam e vantagem de habilidade nunca era concedida.)
+- **Vantagem/desvantagem são reais, com 2d20**: rolam-se dois dados, usa-se o maior (vantagem) ou o menor (desvantagem). O resultado registra **os dois dados, qual valeu e qual foi descartado**, os modificadores com suas partes, o total e a dificuldade. Vantagem/desvantagem com um dado só deve ser **recusada**.
+- **Percentual real exibido antes de rolar**: se `p` é a chance de sucesso num dado, vantagem = `1 − (1 − p)²` e desvantagem = `p²`. O botão e o rolador mostram a chance no formato **“precisa 9+ no dado · ≈60% de sucesso”**, calculada da mesma conta congelada.
+- **Críticos explícitos**: 1 natural é falha crítica e 20 natural é sucesso crítico, anunciados como tal (no sistema Narrativo, as três faixas do 2d6 substituem isso).
+- **Calibragem de dificuldade**: 5 muito fácil, 8 fácil, 10 médio, 12 desafiador, 15 difícil, 18 muito difícil, 20 quase impossível. A maioria dos testes fica entre **8 e 12**, mirando **60–75% de sucesso real** para um personagem competente naquilo. **Conceder vantagem ou bônus nunca sobe a dificuldade para anular o benefício.**
+- Teste embutido é rolável **uma única vez**; **retry devolve os mesmos dados** já rolados, nunca rerola.
+- **Aba “Dados” por campanha**, com estatísticas calculadas no servidor a partir dos registros persistidos: total da campanha e cartões por personagem, filtro por jogador/companheiro/NPC e busca; testes, dados individuais contando o descartado, média vs. 10,5; faixas 1–5/6–10/11–15/16–20 em gráfico e tabela com o esperado; 1/20 naturais vs. esperado; sucesso real vs. chance anunciada média; vantagem com os dois dados baixos vs. esperado; 2d6 narrativo em seção separada; dados do rolador manual listados à parte. (Nasceu de um jogador conferindo um [1, 2] num teste de ≈88%: a resposta certa é mostrar a conta e a auditoria, não pedir confiança.)
+
+## 7. Turnos e NPCs — o jogador só rola pelo personagem dele
+
+- **Só personagem humano pede rolagem do jogador.** Companheiros NPC e demais NPCs **nunca exigem clique nem rolagem do jogador**: eles agem e rolam pelo Mestre/servidor, **cada um no seu turno**, com selo visível **“Mestre rolou por X”**. Se houver vários humanos locais, cada um rola só o seu.
+- Em combate, siga a iniciativa: turno de NPC é **decidido, rolado, narrado e avançado pelo Mestre** até voltar a vez de um humano, sem deixar teste de NPC aberto esperando o jogador. (Bug real: um teste do companheiro ficou pendente exigindo que o jogador rolasse por ele.)
+- Em beat misto, a **consequência só sai depois que todos os testes do beat resolverem**.
+- **Presença e cena são atômicas**: toda transição de cena atualiza, na mesma operação, o local atual da campanha e a presença de **todos** os personagens que a narração coloca na cena. Antes de pular qualquer turno, **reconcilie a cena**; o motivo de pulo exibido deve ser específico (“ausente: está em X”, “caído: HP 0”), nunca genérico. (Bug real: a narração estava numa despensa com cinco personagens juntos, mas o servidor tinha o local atual em outro lugar e metade do grupo ausente, então todos eram pulados.)
+- **HP mascarado pelo fog of war nunca conta como “caído”.** Desconhecido não é zero.
+
+## 8. Ação composta = um teste decisivo
+
+- Uma ação declarada pelo jogador gera **um único teste decisivo por personagem por beat** — o teste que decide o risco central da ação. Camadas secundárias (fala de distração, gesto teatral, posicionamento) viram **narrativa, vantagem/bônus na conta ou dificuldade calibrada**, nunca um segundo teste encadeado do mesmo personagem no mesmo beat. Só há segundo teste se o jogador declarar ações separadas em turnos distintos. Trave isso também no servidor, não só no prompt do Mestre.
+- **A interpretação do Mestre respeita a intenção declarada.** Mover, guardar ou esconder um item que **já está com o personagem** é **ocultação/prestidigitação**, não roubo nem furto — rótulo do teste, narração e consequência devem refletir isso. (Bug real: passar o próprio saquinho da mochila para o bolso enquanto distraía a multidão falando foi tratado como furto e ainda encadeou dois testes, um de lábia e um de furtividade.)
+- **Consequência proporcional**: falhar numa ocultação significa notarem a mão mexendo/escondendo algo, não uma acusação automática de crime que o personagem não cometeu naquela cena.
+
+## 9. Condições e efeitos com ciclo de vida
+
+- Toda condição nasce estruturada, com: **tipo** (posicional, aparência/identidade, reputação, pessoa, local, geral…), **grupo de exclusão**, **contexto** onde vale, **identidade** a que está ligada, **gatilho de expiração**, modificador e escopo do teste afetado (físico, social, mental…).
+- **Condições situacionais expiram quando a situação acaba**, sem acumular na ficha:
+  - condição posicional (“de tocaia junto à ventilação”) expira ao **mover/trocar de cena**;
+  - **rosto, disfarce ou forma nova substitui** a apresentação anterior (nunca duas aparências vigentes ao mesmo tempo);
+  - reputação/suspeita ligada a uma identidade **não se aplica a outra identidade apresentada sem reconhecimento**;
+  - confiança/condição ligada a uma pessoa ou local só modifica **naquele contexto**.
+- A **identidade/apresentação atual** do personagem fica registrada no campo que o motor de aplicabilidade realmente lê. (Bug real: a apresentação vigente de um disfarce não era reconhecida como identidade atual, então a suspeita contra o rosto original pesava sobre o disfarce.)
+- A conta congelada do teste soma **só condições vigentes e aplicáveis** ao contexto/identidade/cena daquele teste, e lista cada uma nas partes do modificador.
+- **A tela mostra por padrão só o que vale agora.** Efeitos dormentes/fora de contexto ficam recolhidos num único item expansível discreto (“N efeitos fora de contexto”) para auditoria, em todas as fichas e listas; efeitos cujo prazo/papel já venceu são **encerrados de vez**, não ficam dormentes para sempre. (Parar de somar um efeito na conta não basta se ele continua ocupando a tela.)
+- Uma auditoria a cada narração encerra o que a cena invalidou, com aviso discreto, sem apagar o histórico do efeito.
+
+## 10. Confiabilidade: idempotência, concorrência e desfazer
+
+- **Idempotência total**: toda submissão (ação, rolagem, ordem, uso de item, passar turno) carrega um **ID único** e conteúdo fixo, registrado num **ledger** no servidor. Reenviar o mesmo ID devolve o resultado já registrado, nunca duplica narração, teste, dano ou item.
+- **`state_version` com travamento otimista**: submissão com versão desatualizada é recusada com mensagem legível e recarregamento do estado, nunca sobrescreve em silêncio.
+- O cliente **trava a mesa durante a submissão** (sem clique duplo, sem ação concorrente do mesmo jogador).
+- Falha de rede mostra **“Verificando resultado…”**, guarda o envio pendente e só oferece reenviar o **mesmo** envio depois que o servidor confirmar que nada foi registrado (consulta ao ledger).
+- **Prazo de ação com progresso salvo e retomada pelo mesmo ID**; estouro de prazo vira mensagem legível na mesa, nunca erro técnico cru.
+- **Desfazer/rollback até um ponto nomeado** (ex.: “antes da minha última ação”, “antes do ataque ao guarda”): restaura mensagens, testes, condições, itens, turno, relógio e limpa o ledger das submissões removidas, sem deixar teste aberto órfão nem duplicar ao refazer. Confirme o estado resultante com números (total de mensagens, rodada, vez, relógio). Nunca desfaça, reescreva histórico ou corrija o Mestre sem o jogador pedir; quando ele pedir, volte exatamente até o ponto nomeado.
+
+## 11. Fichas e inventário
+
+- Ficha de jogador, companheiro e NPC: nome, classe/papel, atributos e modificadores, HP atual/máximo, ouro, habilidades, notas do Mestre, condições (seção 9) e inventário. Valores protegidos não são editáveis por acidente; ajustes manuais (HP, ouro, condição) ficam registrados na mesa.
+- Itens com **raridade** (Comum, Incomum, Raro, Lendário) e ações: **Equipar, Usar, Transferir, Guardar, Pegar de volta, Descartar**.
+- **Item único tem dono/local exclusivo**; item empilhável tem quantidade. **Mover nunca copia**: transferir, guardar e pegar deslocam a mesma entidade (empilhável move N unidades). Duplicado detectado é sinalizado para resolução, não silenciosamente aceito.
+- **Efeitos de item são reais e editáveis** e entram na conta congelada quando aplicáveis à situação (arma leve/surpresa, ferramenta de fechaduras, capa de disfarce…). Consumível tem **alvo, prévia do efeito, cargas/quantidade** e aplica o efeito registrado ao usar (cura, remove condição), consumindo a carga de forma idempotente. Item sem mecânica é declarado **narrativo** na ficha, sem bônus escondido.
+- **Ilustração de item sob demanda**, guardada no espaço, sem bloquear o jogo.
+
+## 12. Locais, personagens, grupos, diário, exportação e backup
+
+- **Locais, Personagens e Grupos exibem só o Estado Conhecido** e a última informação (“visto por último em…”), nunca o estado real oculto.
+- **NPC nomeado é entidade persistente e editável** (ficha, condições, itens, presença), não texto solto na narração. Locais têm **conexões e tempo de viagem** em períodos; viajar consome tempo, avança o relógio, dispara bastidores e o Mestre narra a chegada. Grupo mostra quem está junto na cena.
+- **Diário automático e editável** (eventos, missões, NPCs, locais, notas), só com Estado Conhecido, com **busca, filtro por tipo, ordem do mais recente ao mais antigo** e paginação/“mostrar mais”.
+- Menu único **Exportar**: livro da campanha em Markdown **com ou sem imagens**, capítulos por dia de jogo, diário como apêndice e apêndice de bastidores apenas quando o arco/campanha estiver fechado; folha **A4 para Ctrl+P/PDF**.
+- **Backup JSON exportável e importável com validação**, aceitando backups de versões anteriores do espaço; importar cria campanhas novas sem sobrescrever nada, traz o dossiê quando presente e, quando ausente, dispara a preparação retroativa (seção 3). Imagens podem ficar fora do backup, desde que isso seja declarado na importação.
+
+## 13. Visual e acessibilidade
+
+- Tema fixo de **taverna noturna**: fundo `#1a120d`, superfícies `#261b14`, texto `#f3e8d2`, âmbar `#d97706` (sólido só para ação primária/estado ativo), vermelho de selo `#b91c1c`. Títulos em fonte serifada de RPG **auto-hospedada com swap**; chat em fonte limpa e legível; linha de narração entre **65 e 75 caracteres**.
+- **Narração principal visível sem rolar, inclusive no celular**; cromo mobile compacto; paginação completa no rodapé e compacta no topo; **compositor sticky com Ctrl+Enter** para enviar.
+- Efeitos de uma mensagem recolhidos em **resumo de uma linha, expansível** para auditoria. Painel lateral ordenado por uso, com **rolagem própria**. Listas longas com **busca, filtro e cards recolhíveis**.
+- Acessibilidade: alvos de toque mínimos de **44px**, foco visível, abas navegáveis por teclado, `aria-current` no item atual, overlay de dados com foco inicial, **trap de Tab, Esc para fechar e retorno de foco** ao elemento que abriu, respeito a `prefers-reduced-motion`, contraste mínimo **4.5:1**.
+- **Ícones SVG, nunca emoji como ícone.** Sem `alert`/`confirm`/`prompt` nativos: use toasts e confirmações inline.
+
+## 14. Continuidade e conduta do Mestre
+
+- Antes de negar ou contradizer um fato, o Mestre **consulta histórico, diário, resumos e fatos fixos**. Se o registro estabelece algo, ele vale. (Bug real: a narração estabeleceu agentes mudando de rosto, depois negou que isso existisse, e o jogador teve de provar com o histórico.)
+- **Não misture papéis**: patrão, agentes e intermediários são entidades distintas; um traço estabelecido de um não migra para outro por ambiguidade de frase. Quando a dedução do jogador nasce do que a narração disse, valide a leitura dele contra o registro antes de concluir que ele se confundiu.
+- **Não corrija o Mestre, reescreva histórico nem desfaça ações sem o jogador pedir.** Se ele pedir só para entender o que aconteceu, investigue o registro e responda, sem tocar no estado.
+- Em qualquer atualização do espaço, **preserve campanhas e dados existentes** e declare o que foi preservado. Se a correção exige pausar a mesa ou desfazer ações, diga claramente, diga até onde volta e confirme quando pode retomar.
+- **Antes de declarar uma correção pronta, confira a campanha real e o estado vizinho ao sintoma**: presença na cena, local atual, condições vigentes e aplicáveis, identidade atual, turno, relógio, conta dos dados e o que a interface mostra por padrão. Sucesso de build, isolado, não prova que o problema do jogador foi resolvido. Entregue com números do estado salvo e ressalvas honestas.
+
+## 15. Checklist final de verificação (regressão de cada bug já corrigido)
+
+Antes de entregar, execute e confira no estado salvo — não só na tela:
+
+- [ ] Botão de teste, rolagem rápida, dado 3D e registro mostram **o mesmo modificador, as mesmas partes e a mesma dificuldade**; bônus situacional de item e vantagem de habilidade entram quando aplicáveis.
+- [ ] Vantagem rola **2d20**, mostra os dois dados e o descartado, e o percentual exibido bate com `1 − (1 − p)²`; desvantagem bate com `p²`; vantagem com um dado é recusada; retry devolve os mesmos dados.
+- [ ] Dificuldades da maioria dos testes entre 8 e 12; conceder vantagem **não** sobe a dificuldade.
+- [ ] Teste de companheiro/NPC **nunca** fica aberto esperando clique do jogador; NPCs agem e rolam pelo Mestre, cada um no seu turno, até voltar a vez humana.
+- [ ] Narração coloca cinco personagens numa cena nova: local atual e presença dos cinco batem no servidor; ninguém presente é pulado; HP desconhecido não vira “caído”.
+- [ ] Personagem muda de rosto/disfarce e anda de cena: condição posicional e apresentação anterior **expiram**, suspeita do rosto antigo não penaliza o disfarce, e a ficha mostra por padrão só o que vale agora (dormentes recolhidos, vencidos encerrados).
+- [ ] Atualização de turno de NPC com o jogador lendo uma página antiga: **página e posição preservadas**, aviso discreto de novas ações, sem salto para a última página.
+- [ ] Sequência longa de cenas sem viagem/descanso: o **relógio avança** de período sozinho e os bastidores se movem; nunca dezenas de rodadas no mesmo período.
+- [ ] Ação composta (“falo distraindo enquanto escondo meu item no bolso e jogo a mochila no chão”): gera **um teste só** de ocultação, com a fala como vantagem; nenhum teste de lábia encadeado; falha não vira acusação de roubo.
+- [ ] Nenhuma superfície (mesa, locais, personagens, diário, exportação, resumo) vaza Estado Real: descrição conhecida não é cópia da real e segredo do dossiê só aparece atrás do Escudo do Mestre.
+- [ ] Reenvio da mesma submissão, clique duplo e falha de rede simulada: **nada duplica**; “Verificando resultado…” aparece e o ledger decide.
+- [ ] Desfazer até antes da última ação: mensagens, testes, condições, itens, turno e relógio voltam ao ponto nomeado, sem teste órfão, e refazer a ação não duplica.
+- [ ] Item único transferido/guardado/pego continua **um só**, com dono/local exclusivos; consumível aplica o efeito e consome a carga uma única vez.
+- [ ] Aba Dados recalcula a partir dos registros e bate com os testes rolados (incluindo descartados).
+- [ ] Celular: narração visível sem rolar, alvos ≥44px, compositor sticky, overlay de dados com trap/Esc/retorno de foco, `prefers-reduced-motion` respeitado.
+- [ ] Atualização sobre espaço com campanha em andamento: contagem de mensagens, fichas, inventário, diário e dossiê selado **idênticos** antes e depois, salvo o que foi pedido.
+
+Entregue dizendo o que foi conferido no estado salvo, com números, e declare qualquer ressalva em vez de escondê-la.
 ```
 
-Depois de criado, teste jogando uma cena curta e confira os pontos que mais importam na prática: a mesa abre na última página com a narração visível sem rolar no celular, nenhum item existe em dois lugares, usar item em NPC funciona, falha de rede nunca duplica uma rolagem, o dossiê não vaza para a interface, nenhuma ação estoura o prazo com erro técnico e tudo é alcançável por teclado com foco visível. Peça ajustes no chat até ficar do seu jeito.
+Depois de criado, teste jogando uma cena curta e confira os pontos que mais importam na prática: o relógio avança de período sozinho, o botão de teste e a rolagem mostram a mesma conta, ação composta gera um teste só, condições situacionais expiram ao trocar de cena, o dossiê não vaza para a interface, falha de rede nunca duplica uma rolagem e a aba Dados bate com os registros. Peça ajustes no chat até ficar do seu jeito.
