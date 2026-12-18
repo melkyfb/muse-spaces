@@ -51,7 +51,7 @@ Crie um espaço persistente em **português brasileiro** chamado **Taverna RPG**
 ### Relógio de mundo que anda sozinho
 
 - A campanha tem um **Relógio de Mundo persistente** (dia + período: Madrugada → Manhã → Tarde → Entardecer → Noite), visível na mesa com fase e progresso do período.
-- **O relógio avança sozinho conforme o que acontece**, sem depender de ação explícita de viagem/descanso: cada beat acumula tempo ficcional conforme o tipo de cena (combate consome minutos; negociação, investigação, espera e deslocamento consomem bem mais); duração declarada pelo Mestre e sinais narrativos (“sol baixando”, “horas depois”, “já é noite”) também movem o relógio.
+- **Tempo ficcional contínuo, com duração própria por ação:** ações, falas, conversas e movimentações têm seu próprio tempo, decidido pelo Mestre a cada narração — calçar botas 1 minuto, conversa 5 minutos, caminhada 1 hora, um dia de marcha, noite de sono 8 horas — e o relógio do jogo avança exatamente isso conforme a narração avança, sem teto de cenas forçando virada de período. A mesa mostra a hora exata (ex.: Dia 3 · Entardecer · 18:30) e cada narração nova traz o selo do avanço (+5 min). Estimativas por tipo de cena só entram quando o Mestre não declara duração; virar período/dia move os bastidores e cena longa cobra condições por período cruzado.
 - Há um **teto de beats por período**: é proibido ficar preso num período por dezenas de rodadas. (Bug real: 48 rodadas e ainda era “Dia 1 · Manhã”, quando a história já tinha passado pela tarde e chegado à noite.)
 - Virar período **move os bastidores** (frentes avançam) e deixa aviso discreto na mesa (“O tempo passa”), sem interromper a leitura.
 
