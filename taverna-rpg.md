@@ -2,7 +2,7 @@
 
 ## O que é
 
-Mesa de RPG de mesa com IA como Mestre e mundo vivo: campanhas múltiplas salvas no servidor, dossiê secreto de aventura gerado antes da primeira cena (arco principal, histórias paralelas e banco de ganchos), relógio de mundo que anda sozinho conforme as cenas, bastidores ocultos e fog of war estrito entre estado real e conhecido. A mecânica é auditável: conta de teste congelada no servidor (botão, rolagem e registro mostram o mesmo modificador), ação composta aprovada pelo Mestre antes de qualquer teste e resolvida com um único teste decisivo, condições com ciclo de vida (expiram quando a situação acaba), aba Dados com estatísticas dos registros, preservação de leitura ao paginar o histórico, NPCs que agem e rolam pelo Mestre sem travar a mesa, arco completo com fechamento e epílogo que revela o oculto daquele arco, novo arco em nova campanha com continuidade, botão para o jogador concluir a participação quando quiser, fichas e inventário sincronizados com a narração, itens com efeitos reais, diário da campanha e exportação da história como livro.
+Mesa de RPG de mesa com IA como Mestre e mundo vivo: campanhas múltiplas salvas no servidor, dossiê secreto de aventura gerado antes da primeira cena (arco principal, histórias paralelas e banco de ganchos), relógio de mundo que anda sozinho conforme as cenas, bastidores ocultos e fog of war estrito entre estado real e conhecido. A mecânica é auditável: conta de teste congelada no servidor (botão, rolagem e registro mostram o mesmo modificador), ação composta aprovada pelo Mestre antes de qualquer teste e resolvida com um único teste decisivo, condições com ciclo de vida (expiram quando a situação acaba), aba Dados com estatísticas dos registros, preservação de leitura ao paginar o histórico, NPCs que agem e rolam pelo Mestre sem travar a mesa, arco completo com fechamento e epílogo que revela o oculto daquele arco, novo arco em nova campanha com continuidade, botão para o jogador concluir a participação quando quiser, Estúdio de Livro que noveliza a campanha em obra literária (estilo, POV, densidade e ações por capítulo, escrita em etapas no servidor), fichas e inventário sincronizados com a narração, itens com efeitos reais, diário da campanha e exportação da história como livro.
 
 ## Como recriar com o Muse
 
@@ -143,7 +143,7 @@ Crie um espaço persistente em **português brasileiro** chamado **Taverna RPG**
 - **Locais, Personagens e Grupos exibem só o Estado Conhecido** e a última informação (“visto por último em…”), nunca o estado real oculto.
 - **NPC nomeado é entidade persistente e editável** (ficha, condições, itens, presença), não texto solto na narração. Locais têm **conexões e tempo de viagem** em períodos; viajar consome tempo, avança o relógio, dispara bastidores e o Mestre narra a chegada. Grupo mostra quem está junto na cena.
 - **Diário automático e editável** (eventos, missões, NPCs, locais, notas), só com Estado Conhecido, com **busca, filtro por tipo, ordem do mais recente ao mais antigo** e paginação/“mostrar mais”.
-- Menu único **Exportar**: livro da campanha em Markdown **com ou sem imagens**, capítulos por dia de jogo, diário como apêndice e apêndice de bastidores apenas quando o arco/campanha estiver fechado; folha **A4 para Ctrl+P/PDF**.
+- Menu único **Exportar**: (1) **Crônica direta** (Markdown com ou sem imagens, capítulos por dia de jogo, diário e apêndice de bastidores quando o arco estiver fechado) + folha **A4 para Ctrl+P/PDF**; e (2) acesso ao **Estúdio de Livro** (seção 14) para gerar e exportar a versão literária/novelizada da campanha.
 - **Backup JSON exportável e importável com validação**, aceitando backups de versões anteriores do espaço; importar cria campanhas novas sem sobrescrever nada, traz o dossiê quando presente e, quando ausente, dispara a preparação retroativa (seção 3). Imagens podem ficar fora do backup, desde que isso seja declarado na importação.
 
 ## 13. Arco completo, epílogo e revelação do oculto
@@ -156,7 +156,39 @@ Crie um espaço persistente em **português brasileiro** chamado **Taverna RPG**
 - **“Concluir minha participação”** a qualquer momento (confirmação inline, sem `alert` nativo): o Mestre encerra o jogo com um epílogo **resolvendo sozinho o que aconteceria** — narra a resolução completa do arco como ele se resolveria a partir do estado atual (marcos restantes, frentes de bastidores, escolhas já feitas), o que ainda faltava acontecer, e a mesma revelação do oculto. O arco é marcado como **concluído por encerramento do jogador**, distinguindo do fechamento jogado. A resolução respeita o registro (fatos fixos, histórico, diário, dossiê), não contradiz o que foi jogado nem inventa recompensa mecânica retroativa para a ficha. Depois desse epílogo, a mesma oferta de novo arco em nova campanha vale.
 - Fechar arco, concluir participação e iniciar novo arco são submissões com **ID único no ledger**: reenvio não duplica epílogo nem campanha nova. Atualizar o espaço nunca fecha nem altera uma campanha em andamento; o epílogo dela só aparece quando o arco fechar em jogo ou o jogador concluir a participação.
 
-## 14. Visual e acessibilidade
+## 14. Estúdio de Livro (novelização da campanha)
+
+- Disponível para campanhas com **arco concluído** (ou concluído por encerramento do jogador), acessível a partir do epílogo ou do menu **Exportar**. (Opcionalmente, permitir gerar “rascunho até o ponto atual” em campanha em andamento, mas **sempre** respeitando o fog of war — nunca incluindo bastidores, dossiê oculto ou epílogo antes do fechamento.)
+- **Não é um dump do chat**: o Estúdio de Livro reescreve a história jogada como **obra literária contínua**, removendo mecânicas explícitas (rolagens, números de HP, modificadores, termos de sistema) e traduzindo testes, sucessos, falhas críticas e condições em **prosa, tensão, diálogo e consequência narrativa**.
+
+### Configuração editorial (antes de gerar)
+
+- **Título e subtítulo do livro** (sugeridos automaticamente a partir da campanha, editáveis) e **nome do autor/mesa**.
+- **Estilo de escrita**: seleção entre estilos claros — ex.: *Fantasia Clássica/Épica*, *Ágil e Cinematográfico*, *Sombrio e Atmosférico*, *Descontraído e Irônico*, *Crônica Histórica* (ou estilo personalizado curto).
+- **Tipo de narração (POV)**:
+  - *3ª pessoa onisciente* (acompanha o grupo inteiro e o ambiente);
+  - *3ª pessoa limitada* (focada em um personagem escolhido);
+  - *1ª pessoa* (narrado como memórias/relato de um personagem específico da campanha).
+- **Densidade / Tamanho do livro**:
+  - **Pequeno (Conto / Crônica enxuta)**: ritmo acelerado, foco nos momentos-chave e viradas, ~400–700 palavras por capítulo;
+  - **Médio (Novela)**: equilíbrio entre ação, diálogos e ambientação, ~800–1.400 palavras por capítulo;
+  - **Grande (Romance)**: imersivo, diálogos completos, descrições sensoriais e aprofundamento dos personagens, ~1.500–2.400 palavras por capítulo.
+- **Fatiamento por quantidade de ações**: o usuário escolhe (ou aceita o padrão sugerido conforme o total da campanha) **quantas ações/beats entram em cada capítulo** (ex.: 10, 20, 30 ou 50 ações por capítulo), com prévia imediata de quantos capítulos serão gerados.
+- **Extras opcionais**: incluir *Prólogo* (baseado na premissa), *Epílogo literário* (baseado no epílogo do arco fechado), *Dramatis Personae* (lista de personagens ao início ou fim), *Ilustrações da campanha* (imagens de eventos/itens já salvas) e *Apêndice dos Bastidores* (somente se o arco estiver fechado).
+
+### Geração em etapas no servidor (sem timeout e sem alucinação)
+
+- **Planejamento primeiro (Etapa 0)**: antes de escrever o Capítulo 1, o servidor fatia o histórico persistido nos lotes de `N` ações definidos, monta o **índice provisório de capítulos** (título, intervalo de ações coberto, dia/período de jogo e resumo factual do lote) e salva o plano no servidor. O usuário pode ajustar títulos ou confirmar antes de iniciar a escrita.
+- **Escrita capítulo a capítulo, salva no servidor**: cada capítulo é uma etapa independente com **ID único no ledger**, prazo máximo, progresso visível (“Escrevendo Capítulo 3 de 8…”), retry automático e retomada do ponto onde parou. Se falhar ou interromper no Capítulo 5, os Capítulos 1–4 permanecem salvos.
+- **Continuidade sem enviar o livro inteiro**: para escrever o Capítulo `K`, o servidor envia à IA apenas:
+  1. as configurações editoriais (estilo, POV, densidade);
+  2. o **resumo de continuidade** dos capítulos anteriores + o **último parágrafo do Capítulo `K-1`** (para emendar o ritmo e o tom);
+  3. os **fatos fixos**, fichas resumidas dos personagens envolvidos e o **lote exato das `N` ações** do Capítulo `K`.
+- **Fidelidade estrita ao que foi jogado**: a IA pode dramatizar diálogos, gestos e cenários, mas **nunca pode inventar mortes, itens, personagens, vitórias ou derrotas que contradigam o lote de ações**. Uma falha crítica rolada na mesa precisa aparecer como tropeço, erro ou revés real na prosa.
+- **Edição e regeneração cirúrgica**: após gerado, o livro fica salvo na campanha (suportando múltiplas versões/edições, ex.: uma versão “Pequeno em 1ª pessoa” e outra “Grande em 3ª pessoa”). O usuário pode **editar qualquer capítulo manualmente** ou **regenerar apenas um capítulo específico** sem refazer o livro inteiro.
+- **Leitura e exportação do livro**: leitor interno confortável (tipografia de livro, sumário lateral/recolhível, progresso de leitura) + exportação em **Markdown (.md)** e **PDF A4 diagramado para Ctrl+P** (capa, folha de rosto, sumário, quebra de página entre capítulos, numeração limpa, sem interface do Muse).
+
+## 15. Visual e acessibilidade
 
 - Tema fixo de **taverna noturna**: fundo `#1a120d`, superfícies `#261b14`, texto `#f3e8d2`, âmbar `#d97706` (sólido só para ação primária/estado ativo), vermelho de selo `#b91c1c`. Títulos em fonte serifada de RPG **auto-hospedada com swap**; chat em fonte limpa e legível; linha de narração entre **65 e 75 caracteres**.
 - **Narração principal visível sem rolar, inclusive no celular**; cromo mobile compacto; paginação completa no rodapé e compacta no topo; **compositor sticky com Ctrl+Enter** para enviar.
@@ -164,7 +196,7 @@ Crie um espaço persistente em **português brasileiro** chamado **Taverna RPG**
 - Acessibilidade: alvos de toque mínimos de **44px**, foco visível, abas navegáveis por teclado, `aria-current` no item atual, overlay de dados com foco inicial, **trap de Tab, Esc para fechar e retorno de foco** ao elemento que abriu, respeito a `prefers-reduced-motion`, contraste mínimo **4.5:1**.
 - **Ícones SVG, nunca emoji como ícone.** Sem `alert`/`confirm`/`prompt` nativos: use toasts e confirmações inline.
 
-## 15. Continuidade e conduta do Mestre
+## 16. Continuidade e conduta do Mestre
 
 - Antes de negar ou contradizer um fato, o Mestre **consulta histórico, diário, resumos e fatos fixos**. Se o registro estabelece algo, ele vale. (Bug real: a narração estabeleceu agentes mudando de rosto, depois negou que isso existisse, e o jogador teve de provar com o histórico.)
 - **Não misture papéis**: patrão, agentes e intermediários são entidades distintas; um traço estabelecido de um não migra para outro por ambiguidade de frase. Quando a dedução do jogador nasce do que a narração disse, valide a leitura dele contra o registro antes de concluir que ele se confundiu.
@@ -172,7 +204,7 @@ Crie um espaço persistente em **português brasileiro** chamado **Taverna RPG**
 - Em qualquer atualização do espaço, **preserve campanhas e dados existentes** e declare o que foi preservado. Se a correção exige pausar a mesa ou desfazer ações, diga claramente, diga até onde volta e confirme quando pode retomar.
 - **Antes de declarar uma correção pronta, confira a campanha real e o estado vizinho ao sintoma**: presença na cena, local atual, condições vigentes e aplicáveis, identidade atual, turno, relógio, conta dos dados e o que a interface mostra por padrão. Sucesso de build, isolado, não prova que o problema do jogador foi resolvido. Entregue com números do estado salvo e ressalvas honestas.
 
-## 16. Checklist final de verificação (regressão de cada bug já corrigido)
+## 17. Checklist final de verificação (regressão de cada bug já corrigido)
 
 Antes de entregar, execute e confira no estado salvo — não só na tela:
 
@@ -196,8 +228,10 @@ Antes de entregar, execute e confira no estado salvo — não só na tela:
 - [ ] Antes do fechamento, nenhuma superfície mostra o oculto do arco (NPC/local/itens ocultos, frentes, bastidores ausentes; epílogo inexistente). Clímax que resolve a ameaça fecha o arco, a mesa mostra **“Arco concluído”** e o epílogo revela o que aconteceu, o que faltava acontecer, o que não foi encontrado, os personagens incluindo ocultos, o que poderia ter acontecido e o que faltou encontrar; ação após o fechamento é recusada.
 - [ ] **“Concluir minha participação”** no meio do arco: o Mestre resolve sozinho a resolução completa no epílogo, marcado como encerramento do jogador, sem contradizer o registro; retry com o mesmo ID não duplica o epílogo.
 - [ ] **Novo arco em nova campanha** depois do epílogo: sucessora única (retry devolve a mesma), personagens e inventário escolhidos preservados, mundo e consequências carregados, novo dossiê gerando sem revelar o oculto, campanha encerrada intacta e revisável.
+- [ ] **Estúdio de Livro**: configuração de estilo, POV (3ª onisciente, 3ª limitada, 1ª pessoa), densidade (Pequeno/Médio/Grande) e quantidade de ações por capítulo gera primeiro o índice/plano e depois escreve capítulo a capítulo salvo no servidor; interrupção no meio retoma do capítulo pendente sem refazer os anteriores; retry com o mesmo ID não duplica capítulo.
+- [ ] **Fidelidade e leitura do livro**: prosa remove termos mecânicos (d20, HP, modificador) sem contradizer resultados jogados; regenerar um capítulo preserva os demais; exportação Markdown e PDF A4 (Ctrl+P) sai com capa, sumário e quebra de página por capítulo, sem interface do Muse; rascunho de campanha em andamento nunca vaza bastidores nem epílogo.
 
 Entregue dizendo o que foi conferido no estado salvo, com números, e declare qualquer ressalva em vez de escondê-la.
 ```
 
-Depois de criado, teste jogando uma cena curta e confira os pontos que mais importam na prática: o relógio avança de período sozinho, o botão de teste e a rolagem mostram a mesma conta, ação composta é aprovada pelo Mestre antes e gera um teste só, e declaração que excede um turno é devolvida com aviso e pedido de redeclaração sem rolar nada, condições situacionais expiram ao trocar de cena, o dossiê não vaza para a interface, falha de rede nunca duplica uma rolagem, a aba Dados bate com os registros, e concluir a participação gera o epílogo com a revelação do oculto sem tocar campanhas em andamento. Peça ajustes no chat até ficar do seu jeito.
+Depois de criado, teste jogando uma cena curta e confira os pontos que mais importam na prática: o relógio avança de período sozinho, o botão de teste e a rolagem mostram a mesma conta, ação composta é aprovada pelo Mestre antes e gera um teste só, e declaração que excede um turno é devolvida com aviso e pedido de redeclaração sem rolar nada, condições situacionais expiram ao trocar de cena, o dossiê não vaza para a interface, falha de rede nunca duplica uma rolagem, a aba Dados bate com os registros, concluir a participação gera o epílogo com a revelação do oculto sem tocar campanhas em andamento, e o Estúdio de Livro noveliza sem termos de mecânica e sem vazar o oculto em rascunho. Peça ajustes no chat até ficar do seu jeito.
