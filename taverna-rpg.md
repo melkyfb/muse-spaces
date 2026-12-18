@@ -2,7 +2,7 @@
 
 ## O que é
 
-Mesa de RPG de mesa com IA como Mestre e mundo vivo: campanhas múltiplas salvas no servidor, dossiê secreto de aventura gerado antes da primeira cena (arco principal, histórias paralelas e banco de ganchos), relógio de mundo que anda sozinho conforme as cenas, bastidores ocultos e fog of war estrito entre estado real e conhecido. A mecânica é auditável: conta de teste congelada no servidor (botão, rolagem e registro mostram o mesmo modificador), ação composta aprovada pelo Mestre antes de qualquer teste e resolvida com um único teste decisivo, condições com ciclo de vida (expiram quando a situação acaba), aba Dados com estatísticas dos registros, preservação de leitura ao paginar o histórico, NPCs que agem e rolam pelo Mestre sem travar a mesa, fichas e inventário sincronizados com a narração, itens com efeitos reais, diário da campanha e exportação da história como livro.
+Mesa de RPG de mesa com IA como Mestre e mundo vivo: campanhas múltiplas salvas no servidor, dossiê secreto de aventura gerado antes da primeira cena (arco principal, histórias paralelas e banco de ganchos), relógio de mundo que anda sozinho conforme as cenas, bastidores ocultos e fog of war estrito entre estado real e conhecido. A mecânica é auditável: conta de teste congelada no servidor (botão, rolagem e registro mostram o mesmo modificador), ação composta aprovada pelo Mestre antes de qualquer teste e resolvida com um único teste decisivo, condições com ciclo de vida (expiram quando a situação acaba), aba Dados com estatísticas dos registros, preservação de leitura ao paginar o histórico, NPCs que agem e rolam pelo Mestre sem travar a mesa, arco completo com fechamento e epílogo que revela o oculto daquele arco, novo arco em nova campanha com continuidade, botão para o jogador concluir a participação quando quiser, fichas e inventário sincronizados com a narração, itens com efeitos reais, diário da campanha e exportação da história como livro.
 
 ## Como recriar com o Muse
 
@@ -146,7 +146,17 @@ Crie um espaço persistente em **português brasileiro** chamado **Taverna RPG**
 - Menu único **Exportar**: livro da campanha em Markdown **com ou sem imagens**, capítulos por dia de jogo, diário como apêndice e apêndice de bastidores apenas quando o arco/campanha estiver fechado; folha **A4 para Ctrl+P/PDF**.
 - **Backup JSON exportável e importável com validação**, aceitando backups de versões anteriores do espaço; importar cria campanhas novas sem sobrescrever nada, traz o dossiê quando presente e, quando ausente, dispara a preparação retroativa (seção 3). Imagens podem ficar fora do backup, desde que isso seja declarado na importação.
 
-## 13. Visual e acessibilidade
+## 13. Arco completo, epílogo e revelação do oculto
+
+- A campanha tem um **arco principal completo** (o do Dossiê Secreto: ameaça, antagonista/força motriz, 3–4 marcos, consequência se ignorado), com **status estruturado do arco** (em andamento, concluído, concluído por encerramento do jogador) e progresso dos marcos visível durante o jogo só como selo sem spoiler.
+- Quando o arco se resolve em jogo — clímax jogado e ameaça resolvida, ou a consequência do relógio de ameaça se consumando nos bastidores — o Mestre fecha o arco e a mesa mostra **“Arco concluído”**. Ação de jogo após o fechamento é recusada.
+- **Epílogo persistente** ao fechar o arco, acessível depois, com: o que aconteceu (resumo da história jogada, de resumos de capítulo, diário e histórico); o que os jogadores **não encontraram** (ganchos não plantados ou ignorados, side quests não descobertas ou não concluídas, locais e NPCs do dossiê nunca conhecidos); o que **faltava acontecer** (marcos não alcançados e como o arco se resolveria, incluindo a consequência se fosse ignorado); **lista de personagens** (jogadores, companheiros e NPCs, incluindo os ocultos nunca revelados, com quem eram de verdade); o que **poderia ter acontecido** (caminhos alternativos plausíveis a partir dos ganchos e escolhas); e algo que **faltou e poderia ter sido encontrado** (itens, pistas e recompensas do dossiê não obtidos).
+- É a **revelação do jogo como um todo**: o Estado Real do arco fechado deixa de ser segredo (dossiê, bastidores e frentes daquele arco), sem vazar nada de arcos futuros ou de outras campanhas. Durante o jogo o fog of war continua estrito: nada do oculto vaza antes do fechamento. O apêndice de bastidores da exportação inclui o epílogo quando o arco estiver fechado.
+- Depois do epílogo, oferecer **“Iniciar novo arco em nova campanha”**: cria campanha nova cujo arco **continua** a partir do estado final da anterior — personagens, mundo e consequências carregados como premissa e fatos fixos da nova campanha, ficha/inventário dos personagens que continuam preservados conforme escolha do jogador — com novo Dossiê Secreto gerado nas etapas retomáveis de sempre, sem revelar o novo oculto. A campanha encerrada permanece intacta e revisável, com seu epílogo; nada é apagado nem sobrescrito.
+- **“Concluir minha participação”** a qualquer momento (confirmação inline, sem `alert` nativo): o Mestre encerra o jogo com um epílogo **resolvendo sozinho o que aconteceria** — narra a resolução completa do arco como ele se resolveria a partir do estado atual (marcos restantes, frentes de bastidores, escolhas já feitas), o que ainda faltava acontecer, e a mesma revelação do oculto. O arco é marcado como **concluído por encerramento do jogador**, distinguindo do fechamento jogado. A resolução respeita o registro (fatos fixos, histórico, diário, dossiê), não contradiz o que foi jogado nem inventa recompensa mecânica retroativa para a ficha. Depois desse epílogo, a mesma oferta de novo arco em nova campanha vale.
+- Fechar arco, concluir participação e iniciar novo arco são submissões com **ID único no ledger**: reenvio não duplica epílogo nem campanha nova. Atualizar o espaço nunca fecha nem altera uma campanha em andamento; o epílogo dela só aparece quando o arco fechar em jogo ou o jogador concluir a participação.
+
+## 14. Visual e acessibilidade
 
 - Tema fixo de **taverna noturna**: fundo `#1a120d`, superfícies `#261b14`, texto `#f3e8d2`, âmbar `#d97706` (sólido só para ação primária/estado ativo), vermelho de selo `#b91c1c`. Títulos em fonte serifada de RPG **auto-hospedada com swap**; chat em fonte limpa e legível; linha de narração entre **65 e 75 caracteres**.
 - **Narração principal visível sem rolar, inclusive no celular**; cromo mobile compacto; paginação completa no rodapé e compacta no topo; **compositor sticky com Ctrl+Enter** para enviar.
@@ -154,7 +164,7 @@ Crie um espaço persistente em **português brasileiro** chamado **Taverna RPG**
 - Acessibilidade: alvos de toque mínimos de **44px**, foco visível, abas navegáveis por teclado, `aria-current` no item atual, overlay de dados com foco inicial, **trap de Tab, Esc para fechar e retorno de foco** ao elemento que abriu, respeito a `prefers-reduced-motion`, contraste mínimo **4.5:1**.
 - **Ícones SVG, nunca emoji como ícone.** Sem `alert`/`confirm`/`prompt` nativos: use toasts e confirmações inline.
 
-## 14. Continuidade e conduta do Mestre
+## 15. Continuidade e conduta do Mestre
 
 - Antes de negar ou contradizer um fato, o Mestre **consulta histórico, diário, resumos e fatos fixos**. Se o registro estabelece algo, ele vale. (Bug real: a narração estabeleceu agentes mudando de rosto, depois negou que isso existisse, e o jogador teve de provar com o histórico.)
 - **Não misture papéis**: patrão, agentes e intermediários são entidades distintas; um traço estabelecido de um não migra para outro por ambiguidade de frase. Quando a dedução do jogador nasce do que a narração disse, valide a leitura dele contra o registro antes de concluir que ele se confundiu.
@@ -162,7 +172,7 @@ Crie um espaço persistente em **português brasileiro** chamado **Taverna RPG**
 - Em qualquer atualização do espaço, **preserve campanhas e dados existentes** e declare o que foi preservado. Se a correção exige pausar a mesa ou desfazer ações, diga claramente, diga até onde volta e confirme quando pode retomar.
 - **Antes de declarar uma correção pronta, confira a campanha real e o estado vizinho ao sintoma**: presença na cena, local atual, condições vigentes e aplicáveis, identidade atual, turno, relógio, conta dos dados e o que a interface mostra por padrão. Sucesso de build, isolado, não prova que o problema do jogador foi resolvido. Entregue com números do estado salvo e ressalvas honestas.
 
-## 15. Checklist final de verificação (regressão de cada bug já corrigido)
+## 16. Checklist final de verificação (regressão de cada bug já corrigido)
 
 Antes de entregar, execute e confira no estado salvo — não só na tela:
 
@@ -183,8 +193,11 @@ Antes de entregar, execute e confira no estado salvo — não só na tela:
 - [ ] Aba Dados recalcula a partir dos registros e bate com os testes rolados (incluindo descartados).
 - [ ] Celular: narração visível sem rolar, alvos ≥44px, compositor sticky, overlay de dados com trap/Esc/retorno de foco, `prefers-reduced-motion` respeitado.
 - [ ] Atualização sobre espaço com campanha em andamento: contagem de mensagens, fichas, inventário, diário e dossiê selado **idênticos** antes e depois, salvo o que foi pedido.
+- [ ] Antes do fechamento, nenhuma superfície mostra o oculto do arco (NPC/local/itens ocultos, frentes, bastidores ausentes; epílogo inexistente). Clímax que resolve a ameaça fecha o arco, a mesa mostra **“Arco concluído”** e o epílogo revela o que aconteceu, o que faltava acontecer, o que não foi encontrado, os personagens incluindo ocultos, o que poderia ter acontecido e o que faltou encontrar; ação após o fechamento é recusada.
+- [ ] **“Concluir minha participação”** no meio do arco: o Mestre resolve sozinho a resolução completa no epílogo, marcado como encerramento do jogador, sem contradizer o registro; retry com o mesmo ID não duplica o epílogo.
+- [ ] **Novo arco em nova campanha** depois do epílogo: sucessora única (retry devolve a mesma), personagens e inventário escolhidos preservados, mundo e consequências carregados, novo dossiê gerando sem revelar o oculto, campanha encerrada intacta e revisável.
 
 Entregue dizendo o que foi conferido no estado salvo, com números, e declare qualquer ressalva em vez de escondê-la.
 ```
 
-Depois de criado, teste jogando uma cena curta e confira os pontos que mais importam na prática: o relógio avança de período sozinho, o botão de teste e a rolagem mostram a mesma conta, ação composta é aprovada pelo Mestre antes e gera um teste só, e declaração que excede um turno é devolvida com aviso e pedido de redeclaração sem rolar nada, condições situacionais expiram ao trocar de cena, o dossiê não vaza para a interface, falha de rede nunca duplica uma rolagem e a aba Dados bate com os registros. Peça ajustes no chat até ficar do seu jeito.
+Depois de criado, teste jogando uma cena curta e confira os pontos que mais importam na prática: o relógio avança de período sozinho, o botão de teste e a rolagem mostram a mesma conta, ação composta é aprovada pelo Mestre antes e gera um teste só, e declaração que excede um turno é devolvida com aviso e pedido de redeclaração sem rolar nada, condições situacionais expiram ao trocar de cena, o dossiê não vaza para a interface, falha de rede nunca duplica uma rolagem, a aba Dados bate com os registros, e concluir a participação gera o epílogo com a revelação do oculto sem tocar campanhas em andamento. Peça ajustes no chat até ficar do seu jeito.
