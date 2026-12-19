@@ -32,6 +32,8 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Central SLU (abertura, contador, rotina fiscal e financeiro de uma SLU)](central-slu.md)
 - [Web App Security Audit (auditorias web defensivas bilíngues, OWASP/ASVS/CVSS/TLP)](web-app-security-audit.md)
 
+- [Auto Security Audit (fila de auditorias defensivas autorizadas, propostas P0/P1/P2 e contrato JSON)](auto-security-audit.md)
+
 ## Como usar
 
 1. Abra o arquivo do espaço que você quer.
