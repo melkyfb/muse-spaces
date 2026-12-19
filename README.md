@@ -31,6 +31,11 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [LinkedIn Refactor Pro (auditoria e refatoração do perfil ancorada em provas)](linkedin-refactor-pro.md)
 - [Central SLU (abertura, contador, rotina fiscal e financeiro de uma SLU)](central-slu.md)
 
+### SEO
+
+- [Auto SEO Audit (fila e registro de execuções de auditoria técnica de SEO)](seo/auto-seo-audit.md)
+- [Website SEO Audit (auditorias técnicas, on-page e AI Search multi-cliente, bilíngue, relatórios white-label)](seo/website-seo-audit.md)
+
 ## Como usar
 
 1. Abra o arquivo do espaço que você quer.
