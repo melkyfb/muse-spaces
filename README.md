@@ -26,7 +26,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Portfólio](portfolio.md)
 - [Ganhar Dinheiro com IA (pesquisa)](ganhar-dinheiro-com-ia.md)
 - [YouTube Criador](youtube-criador.md)
-- [Taverna RPG (RPG de mesa com IA como Mestre, mundo vivo e dados auditáveis)](taverna-rpg.md) — categoria: Jogos e Diversão
+- [Taverna RPG (RPG de mesa com IA como Mestre, mundo vivo e dados auditáveis)](criativo-e-jogos/taverna-rpg.md) — categoria: criativo-e-jogos
 - [Método de Pareto para Estudos](metodo-de-pareto-para-estudos.md)
 - [LinkedIn Refactor Pro (auditoria e refatoração do perfil ancorada em provas)](linkedin-refactor-pro.md)
 - [Central SLU (abertura, contador, rotina fiscal e financeiro de uma SLU)](central-slu.md)
