@@ -34,6 +34,10 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 
 - [Auto Security Audit (fila de auditorias defensivas autorizadas, propostas P0/P1/P2 e contrato JSON)](auto-security-audit.md)
 
+### SEO
+
+- [Auto SEO Audit (fila de auditorias técnicas de SEO, propostas P0/P1/P2 e contrato JSON)](seo/auto-seo-audit.md)
+
 ## Como usar
 
 1. Abra o arquivo do espaço que você quer.
