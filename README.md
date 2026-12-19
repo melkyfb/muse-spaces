@@ -30,6 +30,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Método de Pareto para Estudos](metodo-de-pareto-para-estudos.md)
 - [LinkedIn Refactor Pro (auditoria e refatoração do perfil ancorada em provas)](linkedin-refactor-pro.md)
 - [Central SLU (abertura, contador, rotina fiscal e financeiro de uma SLU)](central-slu.md)
+- [Web App Security Audit (auditorias web defensivas bilíngues, OWASP/ASVS/CVSS/TLP)](web-app-security-audit.md)
 
 ## Como usar
 
