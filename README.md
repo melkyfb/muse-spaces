@@ -13,7 +13,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 
 ### SEO
 
-- _Auto SEO Audit em construção; entra aqui ao concluir._
+- [Auto SEO Audit (fila de auditorias técnicas de SEO, propostas P0/P1/P2 e contrato JSON)](seo/auto-seo-audit.md)
 
 ### Carreira
 
