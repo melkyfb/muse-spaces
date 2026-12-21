@@ -249,6 +249,21 @@ Antes de entregar, execute e confira no estado salvo — não só na tela:
 - [ ] **Estúdio de Livro**: configuração de estilo, POV (3ª onisciente, 3ª limitada, 1ª pessoa), densidade (Pequeno/Médio/Grande) e quantidade de ações por capítulo gera primeiro o índice/plano e depois escreve capítulo a capítulo salvo no servidor; interrupção no meio retoma do capítulo pendente sem refazer os anteriores; retry com o mesmo ID não duplica capítulo.
 - [ ] **Fidelidade e leitura do livro**: prosa remove termos mecânicos (d20, HP, modificador) sem contradizer resultados jogados; regenerar um capítulo preserva os demais; exportação Markdown e PDF A4 (Ctrl+P) sai com capa, sumário e quebra de página por capítulo, sem interface do Muse; rascunho de campanha em andamento nunca vaza bastidores nem epílogo.
 
+## Acréscimos consolidados (prompt fornecido × implementado, implementado prioritário)
+
+- **Relógio pela duração real estimada:** cada narração declara tipo e duração estimada com motivo auditável visível na mesa; tetos por tipo (fala curta, conversa, caminhada/trabalho, espera/descanso/viagem); consequência de teste não recobra a etapa já contada; salto de espera/descanso só sem decisão nem teste pendente.
+- **RAG só do registro conhecido:** bastidores, dossiê e estado oculto nunca entram no índice; busca filtrável por quem sabe, com autor + testemunhas (conhecedores = união), sinônimos e fatos estruturados vencendo contradição.
+- **Origem clicável:** item, condição e fato fixo abrem modal somente leitura com origem, cena, presentes e cadeia registrada — só do conhecido; sem origem, diz isso explicitamente.
+- **Percepção ambiente sem risco não abre teste; crítico paga** detalhe acionável + vantagem registrada com trava no servidor e selo. **Pisos de dificuldade por oposição** (fuga amarrado/contido/sob mira 18; custódia/vigilância, multidão atenta sem distração e autoridade diante de prova/testemunhas 15), com base visível.
+- **Exploração em narração única, turnos só em combate:** passar a vez em exploração avança cena e tempo até o próximo ponto de decisão; combate encerra sozinho quando a ameaça ativa acaba e saída manual com ameaça ativa é recusada; companheiro ainda não encontrado nasce ausente (fora de grupo, turnos, ordens e rolagem) até ser encontrado em cena.
+- **Especialidade do companheiro presente** rola pelo Mestre com dificuldade recalibrada uma faixa abaixo e selo; insistência explícita do jogador é respeitada. **Passo de informação** encerra o beat na resposta, sem agir pelo jogador, sem teste encadeado e sem rebobinar a cena.
+- **Escopo estruturado de condição:** atividade+âncora com vetos, rótulo legível na ficha; contextual sem escopo registrado falha fechado.
+- **Consequência pendente:** teste rolado cuja narração caiu fica persistido com botão “Pedir a consequência” (mesmos dados, idempotente); beat novo bloqueado até narrar.
+- **Estado físico de item:** posição/custódia conhecida separadas de posse, prop estabelecido nasce no estado, pendência só quando verdadeira, item transformado/consumido encerra com linhagem e nunca ressuscita, depósito cria/resolve o recipiente, transferência observada para ausente não volta ao dono anterior; premissa passada falsa é bloqueada com corrigir/verificar/retcon explícito.
+- **Exportação no servidor:** PDF A4/Markdown gerados e guardados no servidor, diálogo “Arquivo pronto” com link real e último arquivo recuperável — sem Ctrl+P nem link blob: (ilustrações não embutidas no PDF, declarado no diálogo).
+- **Abertura leve sem tela branca:** aviso escuro no primeiro paint, error boundary com detalhe técnico e caminhos de tentar de novo/lista de campanhas, dado 3D sob demanda, guardas para WebView Android, sem pré-carga do livro completo.
+- **Modo infantil fixo só na criação** (servidor recusa ligar/desligar depois; mesa só mostra selo). **Narração em áudio com cache** no servidor e botão Ouvir/Pausar (sem cache, reserva declarada é a voz do aparelho). **Imagens automáticas por checkbox** persistido por campanha, só narrações novas.
+
 Entregue dizendo o que foi conferido no estado salvo, com números, e declare qualquer ressalva em vez de escondê-la.
 ```
 
