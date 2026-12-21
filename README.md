@@ -26,7 +26,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Portfólio](portfolio.md)
 - [Ganhar Dinheiro com IA (pesquisa)](ganhar-dinheiro-com-ia.md)
 - [YouTube Criador](youtube-criador.md)
-- [Taverna RPG (RPG de mesa com IA como Mestre, mundo vivo e dados auditáveis)](criativo-e-jogos/taverna-rpg.md) — categoria: criativo-e-jogos
+- [Taverna RPG (RPG de mesa com IA como Mestre, mundo vivo, dados auditáveis, leitura em blocos de história e checagem de ação pendente ao entrar)](criativo-e-jogos/taverna-rpg.md) — categoria: criativo-e-jogos
 - [Taverna RPG — código completo (prompt com os 43 arquivos do projeto, caminho e conteúdo integral, para recriar fora do Muse)](criativo-e-jogos/taverna-rpg-codigo-completo.md) — categoria: criativo-e-jogos
 - [Método de Pareto para Estudos](metodo-de-pareto-para-estudos.md)
 - [LinkedIn Refactor Pro (auditoria e refatoração do perfil ancorada em provas)](linkedin-refactor-pro.md)

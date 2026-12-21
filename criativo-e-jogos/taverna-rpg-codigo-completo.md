@@ -1,6 +1,6 @@
 # Prompt — Recriar a Taverna RPG (código completo)
 
-Fotografia do código-fonte gerada em 2026-12-21: 43 arquivos de texto, 41.167 linhas, 1722 KiB. Cada arquivo vai abaixo com nome/caminho e conteúdo completo, sem cortes.
+Fotografia do código-fonte gerada em 2026-12-21: 43 arquivos de texto, 42.156 linhas, 1760 KiB. Cada arquivo vai abaixo com nome/caminho e conteúdo completo, sem cortes.
 
 ## Instrução para quem for recriar (pessoa ou IA)
 
@@ -135,8 +135,8 @@ console.log(files.length + " arquivos gravados em server/src/sourceBundle.ts");
 | `client/build.mjs` | 11 | 361 | `e828666e5d505cbc…` |
 | `client/index.html` | 33 | 1307 | `73ce436b0c7c11f7…` |
 | `client/tsconfig.json` | 16 | 430 | `d9cc6609a832013b…` |
-| `client/src/App.tsx` | 15487 | 588187 | `671ebead80fd41a2…` |
-| `client/src/VoicePanel.tsx` | 1149 | 38422 | `53cb9fa9c54852e3…` |
+| `client/src/App.tsx` | 16104 | 612811 | `3c51c5581786daa6…` |
+| `client/src/VoicePanel.tsx` | 1149 | 38445 | `c447469f534e1497…` |
 | `client/src/api.ts` | 21 | 935 | `b37eff4d0ae161ae…` |
 | `client/src/dice3d.ts` | 659 | 22209 | `8e46d201256bcf63…` |
 | `client/src/globals.d.ts` | 2 | 24 | `35d26ea66c86da97…` |
@@ -146,7 +146,7 @@ console.log(files.length + " arquivos gravados em server/src/sourceBundle.ts");
 | `client/src/voice.ts` | 419 | 13085 | `c95105d71ce995b9…` |
 | `server/tsconfig.json` | 15 | 343 | `5698f6c130a85287…` |
 | `server/src/schema.ts` | 786 | 38930 | `90a03d251b870489…` |
-| `server/src/actions.ts` | 20887 | 1002994 | `be4b63cd607cde32…` |
+| `server/src/actions.ts` | 21259 | 1017480 | `5659c389b1d37157…` |
 | `drizzle/0001_initial.sql` | 12 | 265 | `9d0ce3a4104592ad…` |
 | `drizzle/0002_taverna_rpg_tables.sql` | 86 | 2725 | `c661043ed4aae37b…` |
 | `drizzle/0003_idempotency_ledger.sql` | 18 | 631 | `34915b4b5be56669…` |
@@ -375,12 +375,12 @@ ArrowRightLeft,
 BookOpen,
 Check,
 ChevronDown,
+ChevronUp,
 CircleHelp,
 Code,
 ChevronLeft,
 ChevronRight,
-ChevronsLeft,
-ChevronsRight,
+ChevronsDown,
 Coins,
 Compass,
 Dices,
@@ -4695,6 +4695,9 @@ interface PendingOp {
   phase: "enviando" | "verificando" | "aguardando_retry";
   error: string;
   createdAt: number;
+  // Encontrado pendente ao entrar (salvo local ou no servidor): o
+  // indicador diz "O Mestre está respondendo", não "conexão falhou".
+  adopted?: boolean;
 }
 
 const pendingStorageKey = (campaignId: number) =>
@@ -4734,10 +4737,141 @@ function loadPendingOp(campaignId: number): PendingOp | null {
   return null;
 }
 
-// ---------- paginação da história ----------
+// Ação pendente encontrada no servidor ao entrar (outra aba/aparelho):
+// vira o mesmo envio pendente local, com o texto original — o fluxo de
+// verificação/retry/restauração do prompt é um só. Retorna null para
+// pendentes sem payload adotável (viagem, relógio, consequência), que
+// só travam a mesa com indicador até o servidor concluir.
+function adoptServerPending(
+  campaignId: number,
+  pending: {
+    requestId: string;
+    action: string;
+    status: "processando" | "falhou";
+    characterId: number | null;
+    texto: string;
+    sourceQuestionMessageId: number | null;
+    rotulo: string;
+    dado: number | null;
+    vantagem: string;
+    dificuldade: number | null;
+    narrateOutcome: boolean;
+    sourceMessageId: number | null;
+    testIndex: number | null;
+    contexto: string;
+    erro: string;
+    createdAt: number;
+  },
+): PendingOp | null {
+  const phase =
+    pending.status === "falhou"
+      ? ("aguardando_retry" as const)
+      : ("verificando" as const);
+  const base = {
+    requestId: pending.requestId,
+    serverKey: pending.requestId,
+    campaignId,
+    phase,
+    error: pending.status === "falhou" ? pending.erro : "",
+    createdAt: pending.createdAt,
+    adopted: true,
+  };
+  switch (pending.action) {
+    case "playerAction":
+      if (pending.characterId === null || !pending.texto) return null;
+      return {
+        ...base,
+        label: "O Mestre está respondendo à sua ação…",
+        payload: {
+          kind: "player",
+          characterId: pending.characterId,
+          text: pending.texto,
+          ...(pending.sourceQuestionMessageId !== null
+            ? { sourceQuestionMessageId: pending.sourceQuestionMessageId }
+            : {}),
+        },
+      };
+    case "askGm":
+      if (!pending.texto) return null;
+      return {
+        ...base,
+        label: "O Mestre está respondendo à sua pergunta…",
+        payload: {
+          kind: "ask",
+          characterId: pending.characterId,
+          question: pending.texto,
+        },
+      };
+    case "npcOrder":
+      if (pending.characterId === null || !pending.texto) return null;
+      return {
+        ...base,
+        label: "O Mestre está respondendo à ordem…",
+        payload: {
+          kind: "npc",
+          characterId: pending.characterId,
+          order: pending.texto,
+        },
+      };
+    case "gmContinue":
+      return {
+        ...base,
+        label: "O Mestre está narrando a cena…",
+        payload: { kind: "continue", direction: pending.texto },
+      };
+    case "startCampaign":
+      return {
+        ...base,
+        label: "O Mestre está abrindo a cena…",
+        payload: { kind: "start" },
+      };
+    case "recordRoll":
+      return {
+        ...base,
+        label: pending.narrateOutcome
+          ? "O Mestre está narrando o desfecho da rolagem…"
+          : "Registrando a rolagem…",
+        payload: {
+          kind: "roll",
+          spec: {
+            sides: pending.dado ?? 20,
+            value: 0,
+            mode: "rapida",
+            modifier: 0,
+            rotulo: pending.rotulo || "Rolagem",
+            characterId: pending.characterId,
+            characterName: "",
+            dificuldade: pending.dificuldade,
+            narrateOutcome: pending.narrateOutcome,
+            vantagem:
+              pending.vantagem === "vantagem" ||
+              pending.vantagem === "desvantagem"
+                ? pending.vantagem
+                : "nenhuma",
+            contexto: pending.contexto || pending.rotulo,
+            ...(pending.sourceMessageId !== null &&
+            pending.testIndex !== null
+              ? {
+                  sourceMessageId: pending.sourceMessageId,
+                  testIndex: pending.testIndex,
+                }
+              : {}),
+          },
+        },
+      };
+    default:
+      return null;
+  }
+}
+
+// ---------- leitura em blocos de história ----------
+// A história é lida em blocos (unidades narrativas completas vindas do
+// servidor); a paginação continua existindo só para não carregar tudo
+// de uma vez, invisível para o jogador: navegar além do trecho
+// carregado busca o trecho vizinho sem quebra visual de página.
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
-const PAGE_SIZE_STORAGE_KEY = "taverna-rpg-acoes-por-pagina";
+const PAGE_SIZE_STORAGE_KEY = "taverna-rpg-acoes-por-pagina"; // blocos por trecho carregado
 
 function loadPageSize(): number {
   try {
@@ -4748,6 +4882,17 @@ function loadPageSize(): number {
   }
   return 10;
 }
+
+const BLOCK_KIND_LABEL: Record<string, string> = {
+  acao: "ação e resposta do Mestre",
+  pergunta: "pergunta ao Mestre e resposta",
+  rolagem: "rolagem e consequência",
+  ordem: "ordem rápida e resposta",
+  viagem: "viagem",
+  cena: "cena avançou",
+  narracao: "narração do Mestre",
+  sistema: "registro da mesa",
+};
 
 // ---------- última campanha + ponto de leitura ----------
 // A mesa reabre sozinha na última campanha aberta/jogada neste aparelho e
@@ -4857,100 +5002,6 @@ function saveReadingPosition(campaignId: number, pos: ReadingPosition) {
   } catch {
     // Sem armazenamento local, o ponto vale só para a sessão.
   }
-}
-
-function PaginationBar({
-  page,
-  pageCount,
-  total,
-  pageSize,
-  fetching,
-  suffix,
-  onPage,
-  onPageSize,
-}: {
-  page: number;
-  pageCount: number;
-  total: number;
-  pageSize: number;
-  fetching: boolean;
-  suffix: string;
-  onPage: (page: number, toEnd?: boolean) => void;
-  onPageSize: (size: number) => void;
-}) {
-  const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const end = Math.min(total, page * pageSize);
-  const navBtn =
-    "inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-sm text-[var(--text)] transition hover:border-[var(--accent)]";
-  return (
-    <nav
-      className="flex flex-nowrap items-center gap-x-2 gap-y-2 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2 py-1 sm:flex-wrap sm:px-3 sm:py-2"
-      aria-label={`Paginação da história${suffix}`}
-    >
-      <div className="flex shrink-0 items-center gap-1.5">
-        <button
-          type="button"
-          className={navBtn}
-          disabled={fetching || page <= 1}
-          aria-label={`Primeira página${suffix}`}
-          onClick={() => onPage(1)}
-        >
-          <ChevronsLeft className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Primeira</span>
-        </button>
-        <button
-          type="button"
-          className={navBtn}
-          disabled={fetching || page <= 1}
-          aria-label={`Página anterior${suffix}`}
-          onClick={() => onPage(page - 1)}
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Anterior</span>
-        </button>
-        <button
-          type="button"
-          className={navBtn}
-          disabled={fetching || page >= pageCount}
-          aria-label={`Próxima página${suffix}`}
-          onClick={() => onPage(page + 1)}
-        >
-          <span className="hidden sm:inline">Próxima</span> <ChevronRight className="h-4 w-4" aria-hidden />
-        </button>
-        <button
-          type="button"
-          className={navBtn}
-          disabled={fetching || page >= pageCount}
-          aria-label={`Última página${suffix}`}
-          onClick={() => onPage(pageCount, true)}
-        >
-          <span className="hidden sm:inline">Última</span> <ChevronsRight className="h-4 w-4" aria-hidden />
-        </button>
-      </div>
-      <p className="tnum shrink-0 text-sm text-[var(--dim)]" aria-live="polite">
-        Página <strong className="text-[var(--text)]">{page}</strong> de {pageCount}
-        {total > 0 && (
-          <>
-            {" "}· ações {start}–{end} de {total}
-          </>
-        )}
-        {fetching && " · carregando…"}
-      </p>
-      <label className="ml-auto flex items-center gap-1.5 text-sm text-[var(--dim)]">
-        <span className="hidden sm:inline">Ações por página</span>
-        <select
-          aria-label={`Ações por página${suffix}`}
-          className="min-h-11 rounded-lg border border-[var(--border)] bg-[#1f150f] px-2 py-1.5 text-sm text-[var(--text)]"
-          value={pageSize}
-          onChange={(e) => onPageSize(Number(e.target.value))}
-        >
-          {PAGE_SIZE_OPTIONS.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
-    </nav>
-  );
 }
 
 // Painel do mundo vivo: relógio, modo da mesa, fatos fixos, capítulos e
@@ -6883,31 +6934,68 @@ function MesaSection({
 }) {
   const qc = useQueryClient();
   const { campaign, characters } = state;
-  // Livro que se escreve sozinho: a mesa abre no ponto de leitura salvo
-  // desta campanha (página + ação ancorada no topo da vista), nunca no
-  // fim por padrão. Sem ponto salvo (primeira vez), abre no fim.
-  // page === null só existe até a primeira página carregar; depois a
-  // página fica fixa e ação nova nenhuma rola a tela nem troca a página:
-  // ela entra abaixo/nas páginas seguintes e aparece no botão
-  // "X ações à frente". Só o clique nesse botão (ou na paginação) move
-  // a leitura.
+  // Livro que se escreve sozinho, lido em blocos de história: a mesa
+  // abre no ponto de leitura salvo desta campanha (bloco ancorado no
+  // topo da vista), nunca no fim por padrão. Sem ponto salvo (primeira
+  // vez), abre no fim. A paginação do servidor é invisível: o trecho
+  // carregado fica fixo e ação nova nenhuma rola a tela nem troca o
+  // trecho enquanto o jogador lê blocos antigos — ela aparece no botão
+  // "X ações à frente". Só navegar (bloco anterior/próximo, ações à
+  // frente, ir à última ação) move a leitura, buscando o trecho
+  // vizinho automaticamente quando o bloco pedido está fora do trecho.
+  // page === null só existe até o trecho carregar (abertura no marcador
+  // ou salto ao fim); depois o trecho fica fixo.
   const [initialReading] = useState(() => loadReadingPosition(campaign.id));
   const [pageSize, setPageSize] = useState<number>(() => loadPageSize());
-  const [page, setPage] = useState<number | null>(() =>
-    initialReading
-      ? Math.floor(initialReading.anchorIndex / loadPageSize()) + 1
-      : null,
+  const [page, setPage] = useState<number | null>(null);
+  const [anchorRequest, setAnchorRequest] = useState<number | null>(
+    initialReading?.anchorMessageId ?? null,
   );
   const pageQuery = useQuery({
-    queryKey: ["messages-page", campaign.id, page, pageSize],
+    queryKey: [
+      "messages-page",
+      campaign.id,
+      page,
+      pageSize,
+      page === null ? anchorRequest : null,
+    ],
     queryFn: () =>
-      api.listMessagesPage({ campaignId: campaign.id, page: page ?? 0, pageSize }),
+      api.listMessagesPage({
+        campaignId: campaign.id,
+        page: page ?? 0,
+        pageSize,
+        anchorMessageId: page === null ? anchorRequest : null,
+      }),
     placeholderData: keepPreviousData,
   });
   const messages = pageQuery.data?.messages ?? [];
+  const blocks = pageQuery.data?.blocks ?? [];
   const totalMessages = pageQuery.data?.total ?? 0;
+  const totalBlocks = pageQuery.data?.totalBlocks ?? 0;
   const pageCount = pageQuery.data?.pageCount ?? 1;
   const currentPage = pageQuery.data?.page ?? 1;
+  const startIndex = pageQuery.data?.startIndex ?? 0;
+  const messageById = useMemo(
+    () => new Map(messages.map((m) => [m.id, m])),
+    [messages],
+  );
+  const messageIndexById = useMemo(() => {
+    const map = new Map<number, number>();
+    for (const block of blocks)
+      block.messageIds.forEach((id, i) => {
+        const idx = block.messageIndices[i];
+        if (idx !== undefined) map.set(id, idx);
+      });
+    return map;
+  }, [blocks]);
+  // Bloco atual da leitura (o que está no topo da vista): é dele que os
+  // botões flutuantes de ação anterior/próxima partem.
+  const [currentBlockKey, setCurrentBlockKey] = useState<string | null>(null);
+  const currentBlockLocalIndex = blocks.findIndex(
+    (b) => b.key === currentBlockKey,
+  );
+  const currentBlock =
+    currentBlockLocalIndex >= 0 ? blocks[currentBlockLocalIndex] : undefined;
   const consumedTestKeys = useMemo(
     () => new Set(pageQuery.data?.consumedTestKeys ?? []),
     [pageQuery.data],
@@ -6916,6 +7004,7 @@ function MesaSection({
   type ScrollIntent =
     | { kind: "bottom" }
     | { kind: "top" }
+    | { kind: "block"; edge: "first" | "last" }
     | { kind: "restore"; anchorMessageId: number | null; anchorOffset: number };
   const scrollIntentRef = useRef<ScrollIntent | null>(
     initialReading
@@ -6927,6 +7016,12 @@ function MesaSection({
       : { kind: "bottom" },
   );
   const readingRef = useRef<ReadingPosition | null>(initialReading);
+  // Acompanhar ao vivo: ligado quando o jogador está no último bloco e
+  // envia uma ação (a resposta entra na vista) ou pede a última ação;
+  // desligado ao navegar para blocos antigos — ação nova então só
+  // aparece no contador de ações à frente, sem arrastar a tela.
+  const followRef = useRef(false);
+  const followSetAtRef = useRef(0);
   const [lastVisibleIndex, setLastVisibleIndex] = useState(
     initialReading?.lastVisibleIndex ?? -1,
   );
@@ -6982,14 +7077,16 @@ function MesaSection({
   // (altura limitada nos dois): o ponto de leitura é a posição dentro
   // dela, independente de onde a página está rolada.
   // Mede onde o jogador está olhando agora: ação ancorada no topo da
-  // caixa (com deslocamento) e última ação já vista nela.
+  // caixa (com deslocamento) e última ação já vista nela. Índices são
+  // globais na campanha (vindos dos blocos do servidor), então o
+  // marcador sobrevive à troca de trecho carregado.
   const measureReading = (): ReadingPosition | null => {
     const el = scrollRef.current;
     if (!el || el.clientHeight === 0 || el.getClientRects().length === 0)
       return null;
     const nodes = Array.from(
       el.querySelectorAll<HTMLElement>("[data-message-id]"),
-    );
+    ).filter((node) => node.getClientRects().length > 0);
     if (nodes.length === 0) return null;
     const box = el.getBoundingClientRect();
     const rects = nodes.map((node) => node.getBoundingClientRect());
@@ -6999,22 +7096,56 @@ function MesaSection({
     rects.forEach((r, i) => {
       if (r.top < box.bottom - 1) lastLocal = i;
     });
-    const base = (currentPage - 1) * pageSize;
     const anchorNode = nodes[anchorLocal];
     const anchorRect = rects[anchorLocal];
-    if (!anchorNode || !anchorRect) return null;
+    const lastNode = nodes[lastLocal];
+    if (!anchorNode || !anchorRect || !lastNode) return null;
+    const anchorMessageId = Number(anchorNode.dataset.messageId) || null;
+    const lastMessageId = Number(lastNode.dataset.messageId) || null;
     const atEnd =
       currentPage >= pageCount &&
       el.scrollHeight - el.scrollTop - el.clientHeight < 80;
     return {
-      anchorMessageId: Number(anchorNode.dataset.messageId) || null,
-      anchorIndex: base + anchorLocal,
+      anchorMessageId,
+      anchorIndex:
+        (anchorMessageId !== null
+          ? messageIndexById.get(anchorMessageId)
+          : undefined) ?? startIndex + anchorLocal,
       anchorOffset: anchorRect.top - box.top,
       lastVisibleIndex:
-        atEnd && totalMessages > 0 ? totalMessages - 1 : base + lastLocal,
+        atEnd && totalMessages > 0
+          ? totalMessages - 1
+          : ((lastMessageId !== null
+              ? messageIndexById.get(lastMessageId)
+              : undefined) ??
+            startIndex + lastLocal),
       totalMessages,
       updatedAt: Date.now(),
     };
+  };
+
+  // Bloco atual = bloco que cruza o topo da vista (ou o primeiro ainda
+  // visível abaixo dele). Atualiza o destaque e o ponto de partida dos
+  // botões flutuantes de ação anterior/próxima.
+  const updateCurrentBlock = () => {
+    const el = scrollRef.current;
+    if (!el || el.clientHeight === 0) return;
+    const sections = Array.from(
+      el.querySelectorAll<HTMLElement>("[data-block-key]"),
+    );
+    if (sections.length === 0) return;
+    const box = el.getBoundingClientRect();
+    const probe = box.top + 24;
+    let current = sections[sections.length - 1];
+    for (const section of sections) {
+      const rect = section.getBoundingClientRect();
+      if (rect.bottom > probe) {
+        current = section;
+        break;
+      }
+    }
+    const key = current?.dataset.blockKey ?? null;
+    if (key) setCurrentBlockKey((prev) => (prev === key ? prev : key));
   };
 
   const captureReading = (immediate = false) => {
@@ -7028,12 +7159,11 @@ function MesaSection({
     const continuous = now - lastScrollEventRef.current.at < 350;
     lastScrollEventRef.current = { at: now, top: el.scrollTop };
     const prev = readingRef.current;
-    const pageStartIndex = (currentPage - 1) * pageSize;
     const spuriousReset =
       !immediate &&
       prev !== null &&
       el.scrollTop <= 2 &&
-      prev.anchorIndex > pageStartIndex &&
+      prev.anchorIndex > startIndex &&
       scrollIntentRef.current === null &&
       now >= explicitScrollUntilRef.current &&
       now - lastUserScrollInputRef.current >= 1500 &&
@@ -7053,15 +7183,36 @@ function MesaSection({
       return;
     }
     persistReading(pos, immediate);
+    updateCurrentBlock();
+  };
+
+  // Ancora um bloco no topo da vista, legível: começo do bloco abaixo
+  // do topo da caixa, sem ficar escondido atrás de cabeçalho ou botões.
+  const scrollToBlockElement = (
+    section: HTMLElement,
+    smooth: boolean,
+  ): boolean => {
+    const el = scrollRef.current;
+    if (!el) return false;
+    explicitScrollUntilRef.current = Date.now() + 1500;
+    const behavior: ScrollBehavior =
+      smooth && !prefersReducedMotion() ? "smooth" : "auto";
+    const delta =
+      section.getBoundingClientRect().top - el.getBoundingClientRect().top - 8;
+    el.scrollTo({ top: el.scrollTop + delta, behavior });
+    const key = section.dataset.blockKey ?? null;
+    if (key) setCurrentBlockKey(key);
+    if (behavior === "auto") captureReading(true);
+    return true;
   };
 
   // Move a vista só por intenção explícita (abertura no ponto salvo,
-  // paginação, botão de ações à frente, voltar à aba do chat).
+  // navegação por blocos, botão de ações à frente, voltar à aba).
   const applyScrollIntent = (intent: ScrollIntent, smooth = false) => {
     const el = scrollRef.current;
     if (!el) return false;
-    // Rolagem pedida (paginação, ações à frente, restauração): o
-    // onScroll dela captura normalmente, nunca é reset espúrio.
+    // Rolagem pedida: o onScroll dela captura normalmente, nunca é
+    // reset espúrio.
     explicitScrollUntilRef.current = Date.now() + 1500;
     const behavior: ScrollBehavior =
       smooth && !prefersReducedMotion() ? "smooth" : "auto";
@@ -7069,6 +7220,14 @@ function MesaSection({
       el.scrollTo({ top: el.scrollHeight, behavior });
     } else if (intent.kind === "top") {
       el.scrollTo({ top: 0, behavior });
+    } else if (intent.kind === "block") {
+      const sections = Array.from(
+        el.querySelectorAll<HTMLElement>("[data-block-key]"),
+      );
+      const section =
+        intent.edge === "first" ? sections[0] : sections[sections.length - 1];
+      if (!section) return false;
+      return scrollToBlockElement(section, smooth);
     } else {
       const node =
         intent.anchorMessageId !== null
@@ -7076,12 +7235,17 @@ function MesaSection({
               `[data-message-id="${intent.anchorMessageId}"]`,
             )
           : null;
-      if (node) {
+      if (node && node.getClientRects().length > 0) {
         const delta =
           node.getBoundingClientRect().top -
           el.getBoundingClientRect().top -
           intent.anchorOffset;
         el.scrollTop += delta;
+      } else if (node) {
+        // Âncora dentro de detalhe recolhido: ancora o bloco dela.
+        const section = node.closest<HTMLElement>("[data-block-key]");
+        if (section) return scrollToBlockElement(section, false);
+        el.scrollTo({ top: el.scrollHeight, behavior: "auto" });
       } else {
         // Âncora sumiu (rollback/remoção): cai para o fim da história.
         el.scrollTo({ top: el.scrollHeight, behavior: "auto" });
@@ -7090,13 +7254,12 @@ function MesaSection({
     // Rolagem suave captura pelo onScroll até assentar; instantânea
     // captura já, para o ponto salvo ser o destino, não a origem.
     if (behavior === "auto") captureReading(true);
+    else updateCurrentBlock();
     return true;
   };
 
   const goToPage = (target: number, toEnd = false) => {
     const clamped = Math.min(Math.max(1, target), pageCount);
-    // Virar a página abre no topo dela — inclusive a última. Só "Última"
-    // e o botão de ações à frente pedem o fim da história (toEnd).
     if (clamped === currentPage && page !== null) {
       applyScrollIntent(toEnd ? { kind: "bottom" } : { kind: "top" }, true);
       return;
@@ -7108,24 +7271,95 @@ function MesaSection({
   // O clique que avança a leitura até onde a história já chegou.
   const goToActionsAhead = () => goToPage(pageCount, true);
 
+  // Ir para a última ação: carrega o trecho final se preciso e ancora
+  // no fim, atualizando o marcador de leitura.
+  const goToLastAction = () => {
+    followRef.current = true;
+    if (currentPage >= pageCount && page !== null) {
+      applyScrollIntent({ kind: "bottom" }, true);
+      return;
+    }
+    scrollIntentRef.current = { kind: "bottom" };
+    setAnchorRequest(null);
+    setPage(null);
+  };
+
+  const hasPrevBlock =
+    currentBlockLocalIndex > 0 || currentPage > 1;
+  const hasNextBlock =
+    (currentBlockLocalIndex >= 0 &&
+      currentBlockLocalIndex < blocks.length - 1) ||
+    currentPage < pageCount ||
+    actionsAhead > 0;
+
+  // Ação anterior: bloco anterior do trecho; no primeiro bloco
+  // carregado, busca o trecho anterior e pousa no último bloco dele —
+  // sem quebra visual de página.
+  const goPrevBlock = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    followRef.current = false;
+    const sections = Array.from(
+      el.querySelectorAll<HTMLElement>("[data-block-key]"),
+    );
+    const local =
+      currentBlockLocalIndex >= 0
+        ? currentBlockLocalIndex
+        : sections.length - 1;
+    if (local > 0) {
+      const section = sections[local - 1];
+      if (section) scrollToBlockElement(section, true);
+      return;
+    }
+    if (currentPage > 1) {
+      scrollIntentRef.current = { kind: "block", edge: "last" };
+      setPage(currentPage - 1);
+    }
+  };
+
+  // Próxima ação: bloco seguinte do trecho; no último bloco carregado,
+  // busca o próximo trecho e pousa no primeiro bloco dele.
+  const goNextBlock = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const sections = Array.from(
+      el.querySelectorAll<HTMLElement>("[data-block-key]"),
+    );
+    const local = currentBlockLocalIndex >= 0 ? currentBlockLocalIndex : 0;
+    if (local < sections.length - 1) {
+      const section = sections[local + 1];
+      if (section) scrollToBlockElement(section, true);
+      return;
+    }
+    if (currentPage < pageCount) {
+      scrollIntentRef.current = { kind: "block", edge: "first" };
+      setPage(currentPage + 1);
+      return;
+    }
+    if (actionsAhead > 0) goToLastAction();
+  };
+
   const changePageSize = (size: number) => {
     try {
       safeStorage.set(PAGE_SIZE_STORAGE_KEY, String(size));
     } catch {
       // Preferência vale só para a sessão.
     }
-    // Trocar o tamanho da página não perde o ponto: a nova página é a
-    // que contém a ação ancorada, restaurada no mesmo deslocamento.
+    // Trocar quantos blocos vêm por vez não perde o ponto: o servidor
+    // devolve o trecho que contém a ação ancorada, restaurada no
+    // mesmo deslocamento.
     const pos = measureReading() ?? readingRef.current;
-    if (pos) {
+    if (pos && pos.anchorMessageId !== null) {
       scrollIntentRef.current = {
         kind: "restore",
         anchorMessageId: pos.anchorMessageId,
         anchorOffset: pos.anchorOffset,
       };
-      setPage(Math.floor(pos.anchorIndex / size) + 1);
+      setAnchorRequest(pos.anchorMessageId);
+      setPage(null);
     } else {
       scrollIntentRef.current = { kind: "bottom" };
+      setAnchorRequest(null);
       setPage(null);
     }
     setPageSize(size);
@@ -7235,7 +7469,7 @@ function MesaSection({
     const pos = readingRef.current;
     if (!el || !pos || scrollIntentRef.current !== null) return false;
     if (el.scrollTop > 2) return false;
-    if (pos.anchorIndex <= (currentPage - 1) * pageSize) return false;
+    if (pos.anchorIndex <= startIndex) return false;
     if (
       pos.anchorMessageId === null ||
       !messages.some((m) => m.id === pos.anchorMessageId)
@@ -7265,6 +7499,28 @@ function MesaSection({
     // História encolheu (rollback/remoção): nada fica "à frente" do fim.
     if (totalMessages > 0 && lastVisibleIndex > totalMessages - 1)
       setLastVisibleIndex(totalMessages - 1);
+    // Acompanhar ao vivo: quem estava no último bloco e enviou a ação
+    // vê a resposta (e a sequência dos NPCs) entrar na vista, buscando
+    // o trecho final se o bloco novo caiu fora do trecho carregado.
+    // Quem lê blocos antigos não é arrastado: followRef está desligado
+    // e o crescimento só aumenta o contador de ações à frente.
+    if (
+      prev !== null &&
+      totalMessages > prev &&
+      followRef.current &&
+      Date.now() - followSetAtRef.current < 120000 &&
+      lastVisibleIndex >= prev - 1
+    ) {
+      scrollIntentRef.current = { kind: "bottom" };
+      if (pageQuery.data.page < pageQuery.data.pageCount) {
+        setAnchorRequest(null);
+        setPage(null);
+      } else {
+        window.requestAnimationFrame(() =>
+          applyScrollIntent({ kind: "bottom" }, true),
+        );
+      }
+    }
     // Dados novos (narração que terminou enquanto o jogador estava
     // fora, refetch ao voltar) nunca derrubam a vista para o topo:
     // se a caixa zerou a rolagem no caminho, volta para a âncora.
@@ -7394,9 +7650,71 @@ function MesaSection({
   );
 
   // --- envio idempotente: um envio por vez, com verificação após falha ---
-  const [pendingOp, setPendingOpState] = useState<PendingOp | null>(null);
-  const pendingRef = useRef<PendingOp | null>(null);
+  // A mesa já nasce travada se há envio salvo neste aparelho: nenhum
+  // envio novo antes de confirmar o destino do anterior. Em seguida a
+  // checagem no servidor (efeito de entrada) procura ação pendente de
+  // outra aba/aparelho antes de liberar o campo.
+  const [pendingOp, setPendingOpState] = useState<PendingOp | null>(() => {
+    const saved = loadPendingOp(campaign.id);
+    return saved
+      ? {
+          ...saved,
+          adopted: true,
+          phase:
+            saved.phase === "aguardando_retry"
+              ? ("aguardando_retry" as const)
+              : ("verificando" as const),
+        }
+      : null;
+  });
+  const pendingRef = useRef<PendingOp | null>(pendingOp);
   const verifyingRef = useRef(false);
+  // Checagem de entrada: enquanto ela não responde, enviar fica travado.
+  const [checkingPending, setCheckingPending] = useState(true);
+  const checkingPendingRef = useRef(true);
+  // Pendente do servidor sem payload adotável neste cliente (viagem,
+  // relógio, consequência): trava a mesa e mostra o indicador até o
+  // servidor concluir, sem inventar retry local.
+  const [serverBlock, setServerBlock] = useState<{
+    requestId: string;
+    label: string;
+  } | null>(null);
+  const serverBlockRef = useRef<typeof serverBlock>(null);
+
+  // Resposta negativa ou falha: o prompt anterior volta ao campo,
+  // editável, no modo certo — nunca some. Rascunho novo digitado
+  // durante a espera não é sobrescrito.
+  const restorePromptToInput = useCallback((op: PendingOp) => {
+    const payload = op.payload;
+    if (payload.kind === "player") {
+      setDraft((prev) =>
+        prev.trim() === "" || prev.trim() === payload.text.trim()
+          ? payload.text
+          : prev,
+      );
+      setActorId(payload.characterId);
+      if (!arcClosed) setComposerMode("agir");
+    } else if (payload.kind === "ask") {
+      setQuestion((prev) =>
+        prev.trim() === "" || prev.trim() === payload.question.trim()
+          ? payload.question
+          : prev,
+      );
+      setComposerMode("perguntar");
+    } else if (payload.kind === "continue") {
+      setDirection((prev) =>
+        prev.trim() === "" || prev.trim() === payload.direction.trim()
+          ? payload.direction
+          : prev,
+      );
+    } else if (payload.kind === "npc") {
+      setDraft((prev) =>
+        prev.trim() === "" || prev.trim() === payload.order.trim()
+          ? payload.order
+          : prev,
+      );
+    }
+  }, [arcClosed]);
 
   const updatePending = useCallback((op: PendingOp) => {
     pendingRef.current = op;
@@ -7418,20 +7736,34 @@ function MesaSection({
       sucesso: boolean | null,
       recovered: boolean,
       rolagem?: { dado: number; dados: number[]; bruto: number; modificador: number; partes: { rotulo: string; valor: number }[]; chance: number | null } | null,
+      aguardandoRedeclaracao = false,
     ) => {
       clearPending();
-      // O resultado entra abaixo do ponto de leitura e vira "ações à
-      // frente": a tela não rola sozinha, nem para a própria ação.
+      // Quem lê blocos antigos não é arrastado: o resultado vira
+      // "ações à frente". Quem estava no último bloco acompanha a
+      // resposta ao vivo (followRef, ligado no envio).
       if (op.payload.kind === "roll" && op.payload.spec.mode === "3d" && rolagem)
         setOverlay({ ...op.payload.spec, sides: rolagem.dado, value: rolagem.bruto, dados: rolagem.dados, modifier: rolagem.modificador, partes: rolagem.partes, chance: rolagem.chance });
       afterGm(efeitos);
       if (op.payload.kind === "player") {
         const text = op.payload.text;
-        setDraft((prev) => (prev === text ? "" : prev));
+        if (aguardandoRedeclaracao) {
+          // Recusa por escopo: nada foi executado e o Mestre pediu a
+          // ação de novo — o texto volta editável ao campo para o
+          // jogador ajustar, sem apagar a declaração recusada.
+          setDraft((prev) => (prev.trim() === "" || prev.trim() === text ? text : prev));
+          setComposerMode("agir");
+        } else {
+          // Respondida pelo Mestre, a ação sai do campo na hora: sem
+          // texto sobrando, não há reenvio duplicado por achar que a
+          // ação não foi enviada. Rascunho novo digitado durante a
+          // espera é preservado.
+          setDraft((prev) => (prev.trim() === text ? "" : prev));
+        }
       }
       if (op.payload.kind === "ask") {
         const q = op.payload.question;
-        setQuestion((prev) => (prev === q ? "" : prev));
+        setQuestion((prev) => (prev.trim() === q ? "" : prev));
         // Perguntar é modo de uso único: respondida a pergunta, o campo
         // volta sozinho para Agir na cena — era o modo esquecido ligado
         // que fazia a próxima ação virar pergunta sem querer.
@@ -7439,7 +7771,7 @@ function MesaSection({
       }
       if (op.payload.kind === "continue") {
         const direction = op.payload.direction;
-        setDirection((prev) => (prev === direction ? "" : prev));
+        setDirection((prev) => (prev.trim() === direction ? "" : prev));
       }
       if (recovered) {
         toast(
@@ -7469,7 +7801,7 @@ function MesaSection({
         });
         if (pendingRef.current?.requestId !== op.requestId) return;
         if (check.status === "concluido") {
-          confirmOp(op, check.efeitos, check.sucesso, true, check.rolagem);
+          confirmOp(op, check.efeitos, check.sucesso, true, check.rolagem, check.aguardandoRedeclaracao);
         } else if (check.status === "falhou" || check.status === "nao_encontrado") {
           updatePending({
             ...op,
@@ -7478,6 +7810,9 @@ function MesaSection({
               check.erro ||
               "O servidor confirmou que nada foi gravado deste envio.",
           });
+          // A resposta falhou: o prompt anterior volta ao campo,
+          // editável, além do botão de tentar o mesmo envio de novo.
+          restorePromptToInput(op);
           invalidate();
         } else if (pendingRef.current.phase !== "verificando") {
           updatePending({ ...op, phase: "verificando" });
@@ -7495,7 +7830,7 @@ function MesaSection({
         verifyingRef.current = false;
       }
     },
-    [confirmOp, invalidate, updatePending],
+    [confirmOp, invalidate, restorePromptToInput, updatePending],
   );
 
   const dispatchOp = useCallback(
@@ -7508,6 +7843,7 @@ function MesaSection({
       duplicado: boolean;
       rolagem?: { dado: number; dados: number[]; bruto: number; modificador: number; partes: { rotulo: string; valor: number }[]; chance: number | null } | null;
       bloqueioPremissa?: { texto: string; evidencia: string } | null;
+      aguardandoRedeclaracao?: boolean;
     }> => {
       const payload = op.payload;
       if (payload.kind === "roll") {
@@ -7557,7 +7893,7 @@ function MesaSection({
           sourceQuestionMessageId: payload.sourceQuestionMessageId ?? null,
           retconExplicito: payload.retconExplicito ?? false,
         });
-        return { efeitos: result.efeitos, sucesso: null, pendente: result.pendente, duplicado: result.duplicado, bloqueioPremissa: result.bloqueioPremissa ?? null };
+        return { efeitos: result.efeitos, sucesso: null, pendente: result.pendente, duplicado: result.duplicado, bloqueioPremissa: result.bloqueioPremissa ?? null, aguardandoRedeclaracao: result.aguardandoRedeclaracao };
       }
       if (payload.kind === "npc") {
         const result = await api.npcOrder({
@@ -7614,7 +7950,7 @@ function MesaSection({
           void verifyPending(verifying);
           return;
         }
-        confirmOp(sending, result.efeitos, result.sucesso, result.duplicado, result.rolagem);
+        confirmOp(sending, result.efeitos, result.sucesso, result.duplicado, result.rolagem, result.aguardandoRedeclaracao ?? false);
       } catch (e) {
         if (pendingRef.current?.requestId !== sending.requestId) return;
         const verifying: PendingOp = {
@@ -7631,9 +7967,21 @@ function MesaSection({
 
   const startOp = useCallback(
     (label: string, payload: PendingPayload, ids?: { requestId: string; serverKey: string }) => {
-      if (pendingRef.current) return;
-      // Enviar não move a leitura: página e posição ficam onde estão e
-      // o que acontecer aparece no botão de ações à frente.
+      // Nada sai antes da checagem de entrada responder nem enquanto
+      // há ação pendente (local ou só no servidor) sem destino.
+      if (pendingRef.current || checkingPendingRef.current || serverBlockRef.current)
+        return;
+      // Enviar do último bloco acompanha a resposta ao vivo; enviar
+      // lendo blocos antigos não move a leitura — o resultado aparece
+      // no botão de ações à frente.
+      const atLastBlock =
+        actionsAhead === 0 &&
+        currentPage >= pageCount &&
+        (blocks.length === 0 ||
+          currentBlockLocalIndex >= blocks.length - 1 ||
+          lastVisibleIndex >= totalMessages - 1);
+      followRef.current = atLastBlock;
+      if (atLastBlock) followSetAtRef.current = Date.now();
       const requestId = ids?.requestId ?? newRequestId();
       void executeOp({
         requestId,
@@ -7646,7 +7994,17 @@ function MesaSection({
         createdAt: Date.now(),
       });
     },
-    [campaign.id, executeOp],
+    [
+      campaign.id,
+      executeOp,
+      actionsAhead,
+      currentPage,
+      pageCount,
+      blocks.length,
+      currentBlockLocalIndex,
+      lastVisibleIndex,
+      totalMessages,
+    ],
   );
 
   const retryPending = useCallback(() => {
@@ -7660,33 +8018,111 @@ function MesaSection({
     // 3D); descartar abriria caminho para rolar de novo até sair bom.
     if (!op || op.phase !== "aguardando_retry" || op.payload.kind === "roll")
       return;
-    if (op.payload.kind === "player") setDraft(op.payload.text);
-    if (op.payload.kind === "ask") {
-      setQuestion(op.payload.question);
-      setComposerMode("perguntar");
-    }
-    if (op.payload.kind === "continue") setDirection(op.payload.direction);
+    // O prompt fica no campo, editável, para ajustar e enviar como
+    // ação nova; o registro falho é encerrado no servidor para não
+    // voltar como pendente na próxima entrada.
+    restorePromptToInput(op);
     clearPending();
+    void api
+      .dismissPendingAction({
+        campaignId: op.campaignId,
+        requestId: op.serverKey,
+      })
+      .catch(() => {});
     invalidate();
-  }, [clearPending, invalidate]);
+  }, [clearPending, invalidate, restorePromptToInput]);
 
-  // Recupera um envio pendente salvo (reload, fechamento ou queda de rede):
-  // verifica no servidor antes de liberar a mesa.
+  // Entrada na mesa: antes de deixar enviar outra ação, busca se há
+  // ação pendente — primeiro o envio salvo neste aparelho, depois o
+  // servidor (outra aba, outro aparelho, fechamento no meio). Só
+  // depois dessa checagem o campo libera. Pendente adotado do
+  // servidor segue o mesmo fluxo: indicador de resposta, verificação
+  // do destino e, se falhou, prompt de volta ao campo com retry.
   useEffect(() => {
-    const saved = loadPendingOp(campaign.id);
-    if (saved) {
-      const verifying: PendingOp = { ...saved, phase: "verificando" };
-      pendingRef.current = verifying;
-      setPendingOpState(verifying);
-      void verifyPending(verifying);
-    } else if (
-      pendingRef.current &&
-      pendingRef.current.campaignId !== campaign.id
-    ) {
-      pendingRef.current = null;
-      setPendingOpState(null);
-    }
-  }, [campaign.id, verifyPending]);
+    let cancelled = false;
+    const finishCheck = () => {
+      checkingPendingRef.current = false;
+      if (!cancelled) setCheckingPending(false);
+    };
+    void (async () => {
+      const local = pendingRef.current;
+      if (local && local.campaignId === campaign.id) {
+        if (local.phase === "aguardando_retry") restorePromptToInput(local);
+        else void verifyPending(local);
+        finishCheck();
+        return;
+      }
+      try {
+        const { pending } = await api.getPendingAction({
+          campaignId: campaign.id,
+        });
+        if (cancelled) return;
+        if (!pending || pendingRef.current) {
+          finishCheck();
+          return;
+        }
+        const adopted = adoptServerPending(campaign.id, pending);
+        if (adopted) {
+          updatePending(adopted);
+          if (adopted.phase === "aguardando_retry")
+            restorePromptToInput(adopted);
+          else void verifyPending(adopted);
+        } else {
+          // Viagem/relógio/consequência em andamento no servidor:
+          // trava e mostra o indicador até concluir (polling abaixo).
+          const block = {
+            requestId: pending.requestId,
+            label:
+              pending.action === "travelToLocation"
+                ? "A viagem está sendo narrada pelo Mestre…"
+                : pending.action === "advanceWorldClock"
+                  ? "O tempo está avançando na mesa…"
+                  : "O Mestre está narrando a consequência…",
+          };
+          serverBlockRef.current = block;
+          setServerBlock(block);
+          if (pending.status === "falhou") {
+            // Falhou sem retry e sem payload adotável: libera a mesa
+            // (a pendência própria, ex. consequência, tem botão dela).
+            serverBlockRef.current = null;
+            setServerBlock(null);
+          }
+        }
+        finishCheck();
+      } catch {
+        // Sem rede na entrada: libera a leitura e o envio local segue
+        // protegido pela idempotência; a checagem não vira trava eterna.
+        finishCheck();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [campaign.id]);
+
+  // Pendente só do servidor (sem retry local): pergunta de novo até
+  // concluir/falhar; ao concluir, a história recarrega e a mesa libera.
+  useEffect(() => {
+    if (!serverBlock) return;
+    const timer = window.setInterval(() => {
+      void api
+        .getPendingAction({ campaignId: campaign.id })
+        .then(({ pending }) => {
+          if (
+            !pending ||
+            pending.requestId !== serverBlock.requestId ||
+            pending.status === "falhou"
+          ) {
+            serverBlockRef.current = null;
+            setServerBlock(null);
+            invalidate();
+          }
+        })
+        .catch(() => {});
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [serverBlock, campaign.id, invalidate]);
 
   // Enquanto verifica: polling curto + verificação imediata ao voltar online.
   useEffect(() => {
@@ -7734,7 +8170,7 @@ function MesaSection({
     mutationFn: () => api.rollbackToMessage({ campaignId: campaign.id, messageId: null, requestId: newRequestId() }),
     onSuccess: (r) => {
       // Rollback é pedido explícito de voltar: abre no fim do que restou.
-      scrollIntentRef.current = { kind: "bottom" }; setPage(null); invalidate();
+      scrollIntentRef.current = { kind: "bottom" }; setAnchorRequest(null); setPage(null); invalidate();
       // Jogar de novo: a ação revertida volta ao campo, com o mesmo
       // personagem e o modo Agir — sem sobrescrever rascunho já escrito.
       const hadDraft = draft.trim().length > 0;
@@ -8018,13 +8454,30 @@ function MesaSection({
   const started = totalMessages > 0;
   // Mesa travada enquanto um envio está em voo, em verificação ou aguardando
   // retry: nenhuma nova rolagem/ação até o destino do envio ser confirmado.
-  const busy = pendingOp !== null;
+  const busy = pendingOp !== null || checkingPending || serverBlock !== null;
   const gmPending =
     pendingOp === null
       ? ""
-      : pendingOp.phase === "verificando"
+      : pendingOp.phase === "verificando" && !pendingOp.adopted
         ? "Conexão instável — verificando se o resultado já foi gravado na mesa…"
         : pendingOp.label;
+  // Indicador de resposta do Mestre: visível acima do campo de ação
+  // mesmo lendo blocos antigos ou com o composer recolhido, com o
+  // tempo decorrido — narração longa não parece mesa travada.
+  const [pendingNow, setPendingNow] = useState(() => Date.now());
+  const gmResponding =
+    checkingPending ||
+    serverBlock !== null ||
+    (pendingOp !== null && pendingOp.phase !== "aguardando_retry");
+  useEffect(() => {
+    if (!gmResponding) return;
+    setPendingNow(Date.now());
+    const timer = window.setInterval(() => setPendingNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [gmResponding]);
+  const pendingElapsedSecs = pendingOp
+    ? Math.max(0, Math.floor((pendingNow - pendingOp.createdAt) / 1000))
+    : 0;
 
   // --- autonomia dos NPCs: a sequência deles roda sozinha ---
   // Quando o servidor sinaliza turno de NPC pendente (turno de
@@ -8792,32 +9245,17 @@ function MesaSection({
     </div>
   );
 
-  const paginationBar = (suffix: string) => (
-    <PaginationBar
-      page={currentPage}
-      pageCount={pageCount}
-      total={totalMessages}
-      pageSize={pageSize}
-      fetching={pageQuery.isFetching}
-      suffix={suffix}
-      onPage={goToPage}
-      onPageSize={changePageSize}
-    />
-  );
-
   const chatPanel = (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mb-1 flex flex-wrap items-center gap-2 px-1">
         <p className="tnum text-xs text-[var(--dim)]" aria-live="polite">
-          Página {currentPage} de {pageCount}
-          {totalMessages > 0 && ` · ações ${(currentPage - 1) * pageSize + 1}–${Math.min(totalMessages, currentPage * pageSize)} de ${totalMessages}`}
+          {totalBlocks > 0
+            ? `Bloco ${currentBlock ? currentBlock.index + 1 : "—"} de ${totalBlocks}`
+            : ""}
+          {pageQuery.isFetching && blocks.length > 0
+            ? " · carregando trecho vizinho…"
+            : ""}
         </p>
-        {pageCount > 1 && (
-          <span className="inline-flex gap-1">
-            <button type="button" className={btnGhost} disabled={currentPage <= 1} aria-label="Página anterior" onClick={() => goToPage(currentPage - 1)}>Anterior</button>
-            <button type="button" className={btnGhost} disabled={currentPage >= pageCount} aria-label="Próxima página" onClick={() => goToPage(currentPage + 1)}>Próxima</button>
-          </span>
-        )}
         {pendingOp && pendingOp.phase === "enviando" && (
           <span
             className="inline-flex items-center gap-1.5 text-xs text-[var(--dim)]"
@@ -8831,8 +9269,8 @@ function MesaSection({
       <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scrollRef}
-        className={`min-h-0 flex-1 overflow-y-auto pr-1 ${
-          mesaSettings.density === "compacta" ? "mesa-density-compacta space-y-2" : "space-y-3"
+        className={`min-h-0 flex-1 overflow-y-auto pr-14 sm:pr-16 ${
+          mesaSettings.density === "compacta" ? "mesa-density-compacta space-y-3" : "space-y-5"
         } ${
           mesaSettings.fontSize === "pequena"
             ? "mesa-font-pequena"
@@ -8840,16 +9278,25 @@ function MesaSection({
               ? "mesa-font-grande"
               : ""
         }`}
-        aria-label="Histórico narrativo da mesa"
+        aria-label="Histórico narrativo da mesa, em blocos de história"
         onScroll={() => captureReading()}
         onWheel={() => {
           lastUserScrollInputRef.current = Date.now();
+          followRef.current = false;
         }}
         onTouchMove={() => {
           lastUserScrollInputRef.current = Date.now();
+          followRef.current = false;
         }}
-        onKeyDown={() => {
+        onKeyDown={(e) => {
           lastUserScrollInputRef.current = Date.now();
+          if (e.altKey && e.key === "ArrowUp") {
+            e.preventDefault();
+            goPrevBlock();
+          } else if (e.altKey && e.key === "ArrowDown") {
+            e.preventDefault();
+            goNextBlock();
+          }
         }}
         onPointerDown={(e) => {
           // Arrastar a barra de rolagem: o alvo é a própria caixa.
@@ -8863,14 +9310,14 @@ function MesaSection({
               text={
                 initialReading
                   ? "Abrindo a história onde você parou…"
-                  : "Abrindo a última página da história…"
+                  : "Abrindo o fim da história…"
               }
             />
           </div>
         )}
         {pageQuery.isError && (
           <div className={`${cardCls} text-center`} role="alert">
-            <p className="font-semibold">Não consegui carregar esta página da história.</p>
+            <p className="font-semibold">Não consegui carregar este trecho da história.</p>
             <p className="mt-1 text-sm text-[var(--dim)]">
               {pageQuery.error instanceof Error
                 ? pageQuery.error.message
@@ -8919,23 +9366,79 @@ function MesaSection({
             )}
           </div>
         )}
-        {messages.map((m) => (
-          <MessageCard
-            key={m.id}
-            message={m}
-            characters={state.people}
-            items={state.items}
-            conditionRules={state.conditionRules}
-            system={campaign.system}
-            onTestRoll={testRoll}
-            busy={busyAll}
-            consumedTestKeys={consumedTestKeys}
-            onActNow={() => focusComposer("agir")}
-            onConvertQuestion={convertQuestionToAction}
-            arcClosed={arcClosed}
-            t={t}
-          />
-        ))}
+        {blocks.map((block) => {
+          const blockMessages = block.messageIds
+            .map((id) => messageById.get(id))
+            .filter((m): m is Message => m !== undefined);
+          const isCurrent = block.key === currentBlockKey;
+          return (
+            <section
+              key={block.key}
+              data-block-key={block.key}
+              data-block-index={block.index}
+              aria-label={`Bloco ${block.index + 1} de ${totalBlocks}: ${BLOCK_KIND_LABEL[block.kind] ?? "história"}${block.pendingTest ? "; teste aguardando sua rolagem" : ""}`}
+              className={`rounded-3xl border p-1.5 sm:p-2 ${
+                mesaSettings.density === "compacta" ? "space-y-1.5" : "space-y-2"
+              } ${
+                isCurrent
+                  ? "border-amber-900/70 bg-white/[0.02]"
+                  : "border-transparent"
+              }`}
+            >
+              {block.pendingTest && (
+                <p className="chip-info inline-flex items-center gap-1.5 rounded-full border border-amber-700/70 bg-[#2a1c10] px-2.5 py-1 text-xs font-semibold text-[var(--accent-soft)]">
+                  <Dices className="h-3.5 w-3.5" aria-hidden />
+                  Teste aguardando sua rolagem
+                </p>
+              )}
+              {blockMessages.map((m) => {
+                // Detalhe mecânico longo de sistema fica recolhido
+                // dentro do bloco; a declaração (ordem/viagem) e os
+                // registros curtos aparecem normalmente.
+                const isSystemDetail =
+                  m.kind === "sistema" &&
+                  blockMessages.length > 1 &&
+                  block.kind !== "ordem" &&
+                  m.text.length > 140;
+                if (isSystemDetail)
+                  return (
+                    <details
+                      key={m.id}
+                      className="mx-auto w-full max-w-xl rounded-2xl border border-[var(--border)] bg-[#211710] px-3 text-sm text-[var(--dim)]"
+                    >
+                      <summary className="flex min-h-11 cursor-pointer items-center py-1.5">
+                        Detalhe da mesa: {m.text.slice(0, 90)}
+                        {m.text.length > 90 ? "…" : ""}
+                      </summary>
+                      <div
+                        data-message-id={m.id}
+                        className="whitespace-pre-wrap pb-2.5 leading-relaxed"
+                      >
+                        {m.text}
+                      </div>
+                    </details>
+                  );
+                return (
+                  <MessageCard
+                    key={m.id}
+                    message={m}
+                    characters={state.people}
+                    items={state.items}
+                    conditionRules={state.conditionRules}
+                    system={campaign.system}
+                    onTestRoll={testRoll}
+                    busy={busyAll}
+                    consumedTestKeys={consumedTestKeys}
+                    onActNow={() => focusComposer("agir")}
+                    onConvertQuestion={convertQuestionToAction}
+                    arcClosed={arcClosed}
+                    t={t}
+                  />
+                );
+              })}
+            </section>
+          );
+        })}
         {mesaSettings.reversibleActions &&
           started &&
           !arcClosed &&
@@ -8958,26 +9461,66 @@ function MesaSection({
               />
             </div>
           )}
-        {pendingOp && pendingOp.phase !== "aguardando_retry" && (
-          <div className="flex items-center gap-2 rounded-2xl border border-amber-900/60 bg-[var(--surface)] px-4 py-3" aria-live="polite">
-            <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-soft)]" aria-hidden />
-            <span className="text-sm text-[var(--dim)]">{gmPending}</span>
-          </div>
-        )}
       </div>
-      {actionsAhead > 0 && (
-        <button
-          type="button"
-          className="tnum fixed bottom-safe-offset-60 right-3 z-30 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition hover:bg-[var(--accent-soft)] lg:absolute lg:bottom-3 lg:right-3"
-          aria-label={`${actionsAhead} ${actionsAhead === 1 ? "ação" : "ações"} à frente — ir para o fim da história`}
-          onClick={goToActionsAhead}
+      {started && blocks.length > 0 && (
+        <div
+          className="absolute right-1.5 top-1/2 z-30 flex -translate-y-1/2 flex-col gap-2"
+          role="group"
+          aria-label="Navegação por blocos de história"
         >
-          <ChevronDown className="h-4 w-4" aria-hidden />
-          {actionsAhead} {actionsAhead === 1 ? "ação" : "ações"} à frente
-        </button>
+          <button
+            type="button"
+            aria-label="Ação anterior"
+            title="Ação anterior (Alt+↑)"
+            disabled={!hasPrevBlock || pageQuery.isFetching}
+            onClick={goPrevBlock}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/80 text-[var(--text)] opacity-70 shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur transition hover:border-[var(--accent)] hover:opacity-100 focus-visible:opacity-100 disabled:opacity-30"
+          >
+            <ChevronUp className="h-5 w-5" aria-hidden />
+          </button>
+          <button
+            type="button"
+            aria-label="Próxima ação"
+            title="Próxima ação (Alt+↓)"
+            disabled={!hasNextBlock || pageQuery.isFetching}
+            onClick={goNextBlock}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/80 text-[var(--text)] opacity-70 shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur transition hover:border-[var(--accent)] hover:opacity-100 focus-visible:opacity-100 disabled:opacity-30"
+          >
+            <ChevronDown className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
+      )}
+      {(actionsAhead > 0 ||
+        (started &&
+          blocks.length > 0 &&
+          !(
+            currentPage >= pageCount &&
+            currentBlockLocalIndex >= blocks.length - 1
+          ))) && (
+        <div className="fixed bottom-safe-offset-60 right-3 z-30 flex items-center gap-2 lg:absolute lg:bottom-3 lg:right-3">
+          {actionsAhead > 0 && (
+            <button
+              type="button"
+              className="tnum inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition hover:bg-[var(--accent-soft)]"
+              aria-label={`${actionsAhead} ${actionsAhead === 1 ? "ação" : "ações"} à frente — ir para o fim da história`}
+              onClick={goToActionsAhead}
+            >
+              <ChevronDown className="h-4 w-4" aria-hidden />
+              {actionsAhead} {actionsAhead === 1 ? "ação" : "ações"} à frente
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="Ir para a última ação"
+            title="Ir para a última ação"
+            onClick={goToLastAction}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition hover:bg-[var(--accent-soft)]"
+          >
+            <ChevronsDown className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
       )}
       </div>
-      <div className="mt-1">{paginationBar("")}</div>
 
       {pendingOp && pendingOp.phase !== "enviando" && (
         <div
@@ -8992,13 +9535,22 @@ function MesaSection({
             />
             <span>
               {pendingOp.phase === "verificando" ? (
-                <>
-                  <strong>Verificando resultado…</strong> A conexão falhou
-                  durante o envio. Estamos confirmando com o servidor se ele
-                  já foi gravado; a mesa fica travada até confirmar, para não
-                  rolar nem narrar duas vezes. Ao reconectar, a verificação
-                  continua sozinha.
-                </>
+                pendingOp.adopted ? (
+                  <>
+                    <strong>Há uma ação pendente.</strong> O Mestre ainda
+                    está respondendo a ela (ou a resposta já foi gravada).
+                    A mesa fica travada até confirmar o destino, para não
+                    enviar outra ação por cima nem narrar duas vezes.
+                  </>
+                ) : (
+                  <>
+                    <strong>Verificando resultado…</strong> A conexão falhou
+                    durante o envio. Estamos confirmando com o servidor se
+                    ele já foi gravado; a mesa fica travada até confirmar,
+                    para não rolar nem narrar duas vezes. Ao reconectar, a
+                    verificação continua sozinha.
+                  </>
+                )
               ) : (
                 <>
                   <strong>O envio não concluiu.</strong>{" "}
@@ -9010,6 +9562,8 @@ function MesaSection({
                     ? "o valor do dado já rolado não muda"
                     : "o texto enviado não muda"}
                   , então nada é duplicado na mesa.
+                  {pendingOp.payload.kind !== "roll" &&
+                    " Seu texto voltou ao campo abaixo, editável: para ajustar e enviar como ação nova, descarte este envio primeiro."}
                 </>
               )}
             </span>
@@ -9022,7 +9576,7 @@ function MesaSection({
               </button>
               {pendingOp.payload.kind !== "roll" && (
                 <button type="button" className={btnGhost} onClick={discardPending}>
-                  Descartar envio
+                  Descartar envio e editar o texto
                 </button>
               )}
             </div>
@@ -9093,6 +9647,47 @@ function MesaSection({
           }
           onClose={() => setVoiceOn(false)}
         />
+      )}
+      {gmResponding && (
+        <div
+          className="mt-2 flex shrink-0 items-center gap-2.5 rounded-2xl border border-amber-700/70 bg-[#2f2110] px-4 py-2.5"
+          role="status"
+          aria-live="polite"
+          aria-label={
+            checkingPending && !pendingOp && !serverBlock
+              ? "Verificando se há uma ação pendente"
+              : "O Mestre está respondendo"
+          }
+        >
+          <span className="flex shrink-0 items-end gap-1 pb-1" aria-hidden>
+            <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--accent-soft)] [animation-delay:0ms]" />
+            <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--accent-soft)] [animation-delay:150ms]" />
+            <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--accent-soft)] [animation-delay:300ms]" />
+          </span>
+          <span className="min-w-0 flex-1 text-sm leading-snug">
+            <strong>
+              {checkingPending && !pendingOp && !serverBlock
+                ? "Verificando se há uma ação pendente…"
+                : pendingOp?.phase === "verificando" && !pendingOp.adopted
+                  ? "Confirmando a resposta do Mestre…"
+                  : "O Mestre está respondendo…"}
+            </strong>{" "}
+            <span className="text-[var(--dim)]">
+              {checkingPending && !pendingOp && !serverBlock
+                ? "Um instante antes de liberar o envio."
+                : serverBlock && !pendingOp
+                  ? serverBlock.label
+                  : pendingOp?.adopted
+                    ? "A mesa fica travada até a resposta chegar, para não enviar outra ação por cima."
+                    : gmPending}
+            </span>
+          </span>
+          {pendingOp && pendingElapsedSecs >= 3 && (
+            <span className="tnum shrink-0 text-xs font-semibold text-[var(--dim)]">
+              {pendingElapsedSecs}s
+            </span>
+          )}
+        </div>
       )}
       <div className="mt-2 shrink-0 border-t border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur">
         <div className="flex items-center gap-2 px-1 py-1.5">
@@ -9781,6 +10376,28 @@ function MesaSection({
                     <option value="compacta">{t.compact}</option>
                   </select>
                 </div>
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="gear-blocks">
+                  Blocos carregados por vez
+                </label>
+                <select
+                  id="gear-blocks"
+                  className={inputCls}
+                  value={pageSize}
+                  onChange={(e) => changePageSize(Number(e.target.value))}
+                >
+                  {PAGE_SIZE_OPTIONS.map((n) => (
+                    <option key={n} value={n}>
+                      {n} blocos
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-[var(--dim)]">
+                  A leitura é em blocos de história, sem quebra de página:
+                  navegar além do trecho carregado busca o trecho vizinho
+                  sozinho.
+                </p>
               </div>
               <div>
                 <label className={labelCls} htmlFor="gear-language">
@@ -16073,7 +16690,7 @@ export function VoicePanel({
   const latestQuery = useQuery({
     queryKey: ["voice-latest", campaign.id],
     queryFn: () =>
-      api.listMessagesPage({ campaignId: campaign.id, page: 0, pageSize: 30 }),
+      api.listMessagesPage({ campaignId: campaign.id, page: 0, pageSize: 15, anchorMessageId: null }),
     refetchInterval: busyAll ? 4000 : false,
   });
   const latestMessages = useMemo(
@@ -19761,7 +20378,7 @@ z,
 type ActionsModule,
 type Ctx,
 } from "@hatch/space-sdk";
-import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import * as schema from "./schema";
 import {
   SOURCE_FILES_GZIP_BASE64,
@@ -24964,6 +25581,184 @@ function consumedTestKeys(
     });
   });
   return [...keys];
+}
+
+// ---------- blocos de história (leitura da mesa) ----------
+// A mesa lê a história em blocos, não em mensagens soltas: cada bloco é
+// uma unidade narrativa completa — declaração do jogador + resposta do
+// Mestre; pergunta fora de personagem (pergunta e resposta já vivem na
+// mesma mensagem); declaração + teste pendente + rolagem + consequência
+// sempre juntos; passar a vez/viagem/ordem rápida com a resposta
+// correspondente; mensagens de sistema ligadas ao bloco como detalhe.
+// O agrupamento é só de leitura: nenhuma mensagem, estado ou regra muda.
+// A paginação do servidor corta por bloco, então nenhum bloco racha
+// entre páginas — declaração, rolagem e consequência nunca se separam.
+// A ligação rolagem/consequência usa as chaves já gravadas no meta
+// (testKey da rolagem e gmRequestKey da narração de consequência), o
+// que mantém o bloco inteiro mesmo com uma pergunta no meio.
+interface NarrativeBlock {
+  index: number;
+  key: string;
+  kind: string;
+  messageIds: number[];
+  messageIndices: number[];
+  startIndex: number;
+  endIndex: number;
+  pendingTest: boolean;
+}
+
+function narrativeBlocks(
+  rows: {
+    id: number;
+    kind: MessageRow["kind"];
+    meta: string;
+    speaker: string;
+    textPrefix: string;
+  }[],
+  campaignId: number,
+  consumed: ReadonlySet<string>,
+): NarrativeBlock[] {
+  interface Internal extends NarrativeBlock {
+    awaiting: "resposta" | "rolagem" | "consequencia" | null;
+    pendingTestKeys: Set<string>;
+    // Testes declarados x rolagens já no bloco: rolagem antiga sem
+    // testKey gravado ainda pertence ao bloco do teste que a pediu.
+    testesTotal: number;
+    rolagensTotal: number;
+  }
+  const blocks: Internal[] = [];
+  const blockByMessageId = new Map<number, Internal>();
+  const newBlock = (kind: string, rowId: number, index: number): Internal => {
+    const block: Internal = {
+      index: blocks.length,
+      key: `b${rowId}`,
+      kind,
+      messageIds: [],
+      messageIndices: [],
+      startIndex: index,
+      endIndex: index,
+      pendingTest: false,
+      awaiting: null,
+      pendingTestKeys: new Set(),
+      testesTotal: 0,
+      rolagensTotal: 0,
+    };
+    blocks.push(block);
+    return block;
+  };
+  const attach = (block: Internal, rowId: number, index: number) => {
+    block.messageIds.push(rowId);
+    block.messageIndices.push(index);
+    block.endIndex = Math.max(block.endIndex, index);
+    blockByMessageId.set(rowId, block);
+    return block;
+  };
+  const sourceMessageIdOf = (key: string): number | null => {
+    const match = /test:\d+:(\d+):\d+/.exec(key);
+    return match?.[1] ? Number(match[1]) : null;
+  };
+  let prevBlock: Internal | null = null;
+  rows.forEach((row, index) => {
+    const fields = parseMessageMeta(row.meta);
+    let block: Internal;
+    if (row.kind === "jogador") {
+      // Declarações seguidas antes da resposta (frentes em paralelo,
+      // dois jogadores) formam um bloco só com a narração que responde.
+      block =
+        prevBlock?.awaiting === "resposta" && prevBlock.kind === "acao"
+          ? prevBlock
+          : newBlock("acao", row.id, index);
+      block.awaiting = "resposta";
+    } else if (row.kind === "pergunta") {
+      block = newBlock("pergunta", row.id, index);
+    } else if (row.kind === "rolagem") {
+      const testKey = fields.rolagem?.testKey ?? "";
+      const sourceId = testKey ? sourceMessageIdOf(testKey) : null;
+      const linked =
+        sourceId !== null ? blockByMessageId.get(sourceId) : undefined;
+      block =
+        linked ??
+        (prevBlock &&
+        (prevBlock.awaiting === "rolagem" ||
+          prevBlock.testesTotal > prevBlock.rolagensTotal)
+          ? prevBlock
+          : newBlock("rolagem", row.id, index));
+      if (testKey) block.pendingTestKeys.delete(testKey);
+      block.rolagensTotal += 1;
+      block.awaiting =
+        block.pendingTestKeys.size > 0 ||
+        block.testesTotal > block.rolagensTotal
+          ? "rolagem"
+          : fields.rolagem?.dificuldade !== null &&
+              fields.rolagem?.dificuldade !== undefined
+            ? "consequencia"
+            : null;
+    } else if (row.kind === "mestre") {
+      const raw = parseJsonObj(row.meta);
+      const gmKey = typeof raw.gmRequestKey === "string" ? raw.gmRequestKey : "";
+      const sourceId = gmKey ? sourceMessageIdOf(gmKey) : null;
+      const linked =
+        sourceId !== null ? blockByMessageId.get(sourceId) : undefined;
+      let target = linked;
+      if (
+        !target &&
+        prevBlock &&
+        (prevBlock.awaiting === "resposta" ||
+          prevBlock.awaiting === "consequencia")
+      )
+        target = prevBlock;
+      if (
+        !target &&
+        prevBlock &&
+        (prevBlock.kind === "pergunta" || prevBlock.kind === "sistema")
+      ) {
+        // Consequência depois de uma interrupção fora de personagem:
+        // volta para o bloco que aguardava o desfecho da rolagem.
+        target = [...blocks]
+          .reverse()
+          .find((b) => b.awaiting === "consequencia");
+      }
+      block =
+        target ??
+        newBlock(fields.cenaAvancou ? "cena" : "narracao", row.id, index);
+      block.testesTotal += fields.testes.length;
+      fields.testes.forEach((_teste, testIndex) => {
+        const key = `test:${campaignId}:${row.id}:${testIndex}`;
+        if (!consumed.has(key)) block.pendingTestKeys.add(key);
+      });
+      block.awaiting =
+        block.pendingTestKeys.size > 0 ||
+        block.testesTotal > block.rolagensTotal
+          ? "rolagem"
+          : null;
+    } else {
+      // sistema: ordem rápida e viagem abrem bloco próprio; o resto
+      // (relógio, iniciativa, ajuste, anúncio) é detalhe do bloco aberto
+      // ou bloco próprio quando nada está aberto.
+      if (row.textPrefix.startsWith("Ordem para ")) {
+        block = newBlock("ordem", row.id, index);
+        block.awaiting = "resposta";
+      } else if (row.speaker === "Viagem") {
+        block = newBlock("viagem", row.id, index);
+      } else if (prevBlock && prevBlock.awaiting !== null) {
+        block = prevBlock;
+      } else {
+        block = newBlock("sistema", row.id, index);
+      }
+    }
+    attach(block, row.id, index);
+    prevBlock = block;
+  });
+  return blocks.map((block) => ({
+    index: block.index,
+    key: block.key,
+    kind: block.kind,
+    messageIds: block.messageIds,
+    messageIndices: block.messageIndices,
+    startIndex: block.startIndex,
+    endIndex: block.endIndex,
+    pendingTest: block.pendingTestKeys.size > 0,
+  }));
 }
 
 const diaryOut = z.object({
@@ -33749,18 +34544,37 @@ export const Actions = {
   }),
 
   listMessagesPage: defineAction({
-    description: "Carrega uma página do histórico da mesa (ações e narrações em ordem cronológica). page=0 abre na última página; pageSize define quantas ações por página.",
+    description: "Carrega um trecho do histórico da mesa em blocos de história (unidades narrativas completas: declaração + resposta, pergunta + resposta, declaração + rolagem + consequência sempre juntas). A paginação é invisível e corta por bloco, nunca dentro dele: page=0 abre no fim (ou no bloco de anchorMessageId, o marcador de leitura); pageSize define quantos blocos vêm por vez.",
     request: z.object({
       campaignId: z.number().int(),
       page: z.number().int().min(0).max(100000).default(0),
       pageSize: z.number().int().min(5).max(100).default(20),
+      // Marcador de leitura: abre no trecho que contém esta mensagem,
+      // para retomar exatamente onde o jogador parou.
+      anchorMessageId: z.number().int().nullable().default(null),
     }),
     response: z.object({
       messages: z.array(messageOut),
       total: z.number(),
+      totalBlocks: z.number(),
       page: z.number(),
       pageCount: z.number(),
       pageSize: z.number(),
+      // Índices globais (0-based) da primeira/última mensagem do trecho.
+      startIndex: z.number(),
+      endIndex: z.number(),
+      blocks: z.array(
+        z.object({
+          index: z.number(),
+          key: z.string(),
+          kind: z.string(),
+          messageIds: z.array(z.number()),
+          messageIndices: z.array(z.number()),
+          startIndex: z.number(),
+          endIndex: z.number(),
+          pendingTest: z.boolean(),
+        }),
+      ),
       consumedTestKeys: z.array(z.string()),
       // Última ação de jogador humano da campanha (null = nenhuma): é o
       // ponto que o botão Reverter (ações reversíveis) desfaz.
@@ -33769,42 +34583,62 @@ export const Actions = {
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       await loadCampaign(ctx, args.campaignId);
-      const idRows = await db
-        .select({ id: schema.messages.id })
-        .from(schema.messages)
-        .where(eq(schema.messages.campaignId, args.campaignId));
-      const total = idRows.length;
-      const pageCount = Math.max(1, Math.ceil(total / args.pageSize));
-      const page =
-        args.page === 0 ? pageCount : Math.min(Math.max(1, args.page), pageCount);
-      const rows =
-        total === 0
-          ? []
-          : await db
-              .select()
-              .from(schema.messages)
-              .where(eq(schema.messages.campaignId, args.campaignId))
-              .orderBy(asc(schema.messages.id))
-              .limit(args.pageSize)
-              .offset((page - 1) * args.pageSize);
-      // Estado dos botões de teste da página (inclui testes antigos já
-      // resolvidos): lê só id/kind/meta, sem o texto da história.
+      // Só id/kind/meta/quem falou e o começo do texto: o agrupamento em
+      // blocos e o estado dos botões de teste saem daqui, sem carregar
+      // o texto inteiro da história para paginar.
       const metaRows = await db
         .select({
           id: schema.messages.id,
           kind: schema.messages.kind,
           meta: schema.messages.meta,
+          speaker: schema.messages.speaker,
+          textPrefix: sql<string>`substr(${schema.messages.text}, 1, 80)`,
         })
         .from(schema.messages)
         .where(eq(schema.messages.campaignId, args.campaignId))
         .orderBy(asc(schema.messages.id));
+      const total = metaRows.length;
+      const consumed = consumedTestKeys(metaRows, args.campaignId);
+      const allBlocks = narrativeBlocks(
+        metaRows,
+        args.campaignId,
+        new Set(consumed),
+      );
+      const totalBlocks = allBlocks.length;
+      const pageCount = Math.max(1, Math.ceil(totalBlocks / args.pageSize));
+      const anchorBlock =
+        args.anchorMessageId !== null
+          ? allBlocks.find((b) => b.messageIds.includes(args.anchorMessageId ?? -1))
+          : undefined;
+      const page = anchorBlock
+        ? Math.floor(anchorBlock.index / args.pageSize) + 1
+        : args.page === 0
+          ? pageCount
+          : Math.min(Math.max(1, args.page), pageCount);
+      const pageBlocks = allBlocks.slice(
+        (page - 1) * args.pageSize,
+        page * args.pageSize,
+      );
+      const pageMessageIds = pageBlocks.flatMap((b) => b.messageIds);
+      const rows =
+        pageMessageIds.length === 0
+          ? []
+          : await db
+              .select()
+              .from(schema.messages)
+              .where(inArray(schema.messages.id, pageMessageIds))
+              .orderBy(asc(schema.messages.id));
       return {
         messages: rows.map(messageFields),
         total,
+        totalBlocks,
         page,
         pageCount,
         pageSize: args.pageSize,
-        consumedTestKeys: consumedTestKeys(metaRows, args.campaignId),
+        startIndex: pageBlocks[0]?.startIndex ?? 0,
+        endIndex: pageBlocks[pageBlocks.length - 1]?.endIndex ?? -1,
+        blocks: pageBlocks,
+        consumedTestKeys: consumed,
         lastPlayerMessageId:
           [...metaRows].reverse().find((m) => m.kind === "jogador")?.id ??
           null,
@@ -34901,6 +35735,9 @@ export const Actions = {
         .object({ texto: z.string(), evidencia: z.string() })
         .nullable()
         .optional(),
+      // Recusa por escopo: nada foi executado e o jogador redeclara —
+      // o cliente mantém/restaura o texto no campo para ele ajustar.
+      aguardandoRedeclaracao: z.boolean().default(false),
       ...idempotentFields,
     }),
     async handler(ctx, args) {
@@ -34938,6 +35775,7 @@ export const Actions = {
                 texto: `Isso não bate com o registro: "${contradicted.name}" está ${where}. Corrija a declaração, vá verificar/buscar em cena, ou assuma um retcon explícito marcado como retcon.`,
                 evidencia: `Registro conhecido de "${contradicted.name}": ${where}.`,
               },
+              aguardandoRedeclaracao: false,
               duplicado: false,
               pendente: false,
             };
@@ -34991,11 +35829,19 @@ export const Actions = {
         return {
           messageId: storedNumber(claim.result, "messageId"),
           efeitos: storedEfeitos(claim.result),
+          aguardandoRedeclaracao:
+            claim.result.aguardandoRedeclaracao === true,
           duplicado: true,
           pendente: false,
         };
       if (claim.state === "pending")
-        return { messageId: null, efeitos: [], duplicado: true, pendente: true };
+        return {
+          messageId: null,
+          efeitos: [],
+          aguardandoRedeclaracao: false,
+          duplicado: true,
+          pendente: true,
+        };
       try {
         assertArcOpen(campaign);
         assertStateVersion(campaign, args.expectedStateVersion);
@@ -35084,11 +35930,13 @@ export const Actions = {
         await completeRequest(ctx, args.requestId, {
           messageId: result.messageId,
           efeitos: result.efeitos,
+          aguardandoRedeclaracao: result.aguardandoRedeclaracao,
         });
         ctx.invalidateQueries();
         return {
           messageId: result.messageId,
           efeitos: result.efeitos,
+          aguardandoRedeclaracao: result.aguardandoRedeclaracao,
           duplicado: false,
           pendente: false,
         };
@@ -35912,6 +36760,9 @@ export const Actions = {
         partes: z.array(z.object({ rotulo: z.string(), valor: z.number() })),
         chance: z.number().nullable(), texto: z.string(),
       }).nullable().default(null),
+      // Recusa por escopo recuperada: o cliente restaura o texto da
+      // declaração para o jogador redeclara, em vez de limpar o campo.
+      aguardandoRedeclaracao: z.boolean().default(false),
       erro: z.string(),
     }),
     async handler(ctx, args) {
@@ -35928,6 +36779,7 @@ export const Actions = {
         sucesso: null,
         efeitos: [] as z.infer<typeof efeitoOut>[],
         rolagem: null,
+        aguardandoRedeclaracao: false,
         erro: "",
       };
       if (!row || row.campaignId !== args.campaignId)
@@ -35966,8 +36818,145 @@ export const Actions = {
         sucesso: typeof result.sucesso === "boolean" ? result.sucesso : null,
         efeitos: storedEfeitos(result),
         rolagem: (result.rolagem as never) ?? null,
+        aguardandoRedeclaracao: result.aguardandoRedeclaracao === true,
         erro: "",
       };
+    },
+  }),
+
+  // Ao entrar na mesa, o cliente pergunta isto ANTES de liberar um novo
+  // envio: se o último envio da mesa ainda está processando (outra aba,
+  // outro aparelho, fechamento no meio) ou falhou sem retry, ele volta
+  // como pendente — com o texto original, para o prompt retornar ao
+  // campo se a resposta do Mestre falhar. Envio antigo já superado por
+  // outro concluído não ressuscita: só o mais recente conta.
+  getPendingAction: defineAction({
+    description: "Informa se há uma ação da mesa pendente ou falha sem retry nesta campanha (o envio mais recente ainda processando ou interrompido), com o texto original para o cliente travar a mesa, mostrar que o Mestre está respondendo e restaurar o prompt no campo se falhar.",
+    request: z.object({ campaignId: z.number().int() }),
+    response: z.object({
+      pending: z
+        .object({
+          requestId: z.string(),
+          action: z.string(),
+          status: z.enum(["processando", "falhou"]),
+          characterId: z.number().nullable(),
+          texto: z.string(),
+          sourceQuestionMessageId: z.number().nullable(),
+          rotulo: z.string(),
+          dado: z.number().nullable(),
+          vantagem: z.string(),
+          dificuldade: z.number().nullable(),
+          narrateOutcome: z.boolean(),
+          sourceMessageId: z.number().nullable(),
+          testIndex: z.number().nullable(),
+          contexto: z.string(),
+          erro: z.string(),
+          createdAt: z.number(),
+        })
+        .nullable(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      await loadCampaign(ctx, args.campaignId);
+      const mesaActions = [
+        "playerAction",
+        "askGm",
+        "npcOrder",
+        "gmContinue",
+        "recordRoll",
+        "startCampaign",
+        "resumeConsequence",
+        "travelToLocation",
+        "advanceWorldClock",
+      ];
+      const [row] = await db
+        .select()
+        .from(schema.processedRequests)
+        .where(
+          and(
+            eq(schema.processedRequests.campaignId, args.campaignId),
+            inArray(schema.processedRequests.action, mesaActions),
+          ),
+        )
+        .orderBy(desc(schema.processedRequests.id))
+        .limit(1);
+      if (!row || row.status === "completed") return { pending: null };
+      const payload = parseJsonObj(row.payloadJson);
+      const str = (v: unknown) => (typeof v === "string" ? v : "");
+      const num = (v: unknown) =>
+        typeof v === "number" && Number.isFinite(v) ? v : null;
+      return {
+        pending: {
+          requestId: row.requestId,
+          action: row.action,
+          status:
+            row.status === "pending" && !isStalePending(row)
+              ? ("processando" as const)
+              : ("falhou" as const),
+          characterId: num(payload.characterId),
+          texto:
+            str(payload.text) ||
+            str(payload.question) ||
+            str(payload.order) ||
+            str(payload.direction),
+          sourceQuestionMessageId: num(payload.sourceQuestionMessageId),
+          rotulo: str(payload.rotulo),
+          dado: num(payload.dado),
+          vantagem: str(payload.vantagem),
+          dificuldade: num(payload.dificuldade),
+          narrateOutcome: payload.narrateOutcome === true,
+          sourceMessageId: num(payload.sourceMessageId),
+          testIndex: num(payload.testIndex),
+          contexto: str(payload.contexto),
+          erro:
+            row.status === "pending"
+              ? "O envio foi interrompido antes de concluir."
+              : row.error,
+          createdAt: row.createdAt.getTime(),
+        },
+      };
+    },
+  }),
+
+  // Descartar um envio que falhou é decisão do jogador: o registro é
+  // encerrado como descartado para a checagem de entrada não trazê-lo
+  // de volta a cada abertura da mesa. Só encerra o que já falhou (ou
+  // travou) — envio em andamento nunca é descartado por aqui.
+  dismissPendingAction: defineAction({
+    description: "Encerra um envio da mesa que falhou e foi descartado pelo jogador, para ele não voltar como pendente ao reabrir a mesa; não afeta envio em andamento nem concluído.",
+    request: z.object({
+      campaignId: z.number().int(),
+      requestId: z.string().trim().min(8).max(200),
+    }),
+    response: z.object({ dismissed: z.boolean() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      await loadCampaign(ctx, args.campaignId);
+      const [row] = await db
+        .select()
+        .from(schema.processedRequests)
+        .where(eq(schema.processedRequests.requestId, args.requestId));
+      if (!row || row.campaignId !== args.campaignId)
+        return { dismissed: false };
+      if (row.status === "completed") return { dismissed: false };
+      if (row.status === "pending" && !isStalePending(row))
+        return { dismissed: false };
+      await db
+        .update(schema.processedRequests)
+        .set({
+          status: "completed",
+          resultJson: JSON.stringify({ descartado: true }),
+          error: "",
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(schema.processedRequests.id, row.id),
+            eq(schema.processedRequests.status, row.status),
+            eq(schema.processedRequests.updatedAt, row.updatedAt),
+          ),
+        );
+      return { dismissed: true };
     },
   }),
 
