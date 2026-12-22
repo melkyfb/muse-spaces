@@ -36,7 +36,7 @@ Navegação e layout:
   - Evolução temporal (tempos brutos + curvas sobrepostas de Ao5, Ao12 e Ao100);
   - Histograma de distribuição de tempos (ex.: faixas de 2s ou 5s configuráveis);
   - Gráfico comparativo entre sessões ou modalidades.
-- Coach IA (didático, direto e prático): botão para analisar os dados reais da sessão selecionada (identificando gargalos de consistência, impacto de +2/DNF, variação entre sessões e sugerindo foco de treino objetivo com base nos números reais — nunca inventar tempos ou métricas).
+- Coach IA (didático, direto e prático): botão para analisar os dados reais da sessão selecionada (identificando gargalos de consistência, impacto de +2/DNF, variação entre sessões e sugerindo foco de treino objetivo com base nos números reais — nunca inventar tempos ou métricas). A resposta do Coach IA é renderizada como Markdown formatado (títulos, listas, negrito, tabelas e código quando vierem), nunca exibindo a sintaxe crua (##, *, etc.) como texto.
 
 4. Tutoriais & Dicas:
 - Base pronta e revisável dentro do espaço, organizada por nível:
@@ -44,7 +44,7 @@ Navegação e layout:
   - Intermediário (transição para CFOP / 2-Look OLL e 2-Look PLL);
   - Avançado (F2L intuitivo/algorítmico, OLL e PLL completos, além de dicas de lookahead e fingertricks).
 - Checklist de progresso por algoritmo/etapa (marcar como "Não iniciado", "Estudando" ou "Memorizado"), com busca e filtro por categoria/status e campo de nota pessoal por algoritmo (ex.: seu fingertrick preferido).
-- Tira-dúvidas com IA integrado à aba: responder dúvidas sobre notação, transições, algoritmos, fingertricks e planos de prática em tom didático, direto e prático. Salvar histórico de perguntas e respostas.
+- Tira-dúvidas com IA integrado à aba: responder dúvidas sobre notação, transições, algoritmos, fingertricks e planos de prática em tom didático, direto e prático. Salvar histórico de perguntas e respostas. As respostas do tira-dúvidas também são renderizadas como Markdown formatado, sem exibir a sintaxe crua.
 
 5. Importar / Backup (csTimer & Segurança de Dados):
 - Importação direta de arquivos JSON/TXT (backup completo do csTimer) e CSV:

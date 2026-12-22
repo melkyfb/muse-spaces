@@ -31,7 +31,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Método de Pareto para Estudos](metodo-de-pareto-para-estudos.md)
 - [LinkedIn Refactor Pro (auditoria e refatoração do perfil ancorada em provas)](linkedin-refactor-pro.md)
 - [Central SLU (abertura, contador, rotina fiscal e financeiro de uma SLU)](central-slu.md)
-- [Rubik Space (timer WCA de speedcubing com scrambles por variante, importação csTimer sem duplicar, gráficos PB/Mo3/Ao5/Ao12/Ao100, Coach IA sobre dados reais e tutoriais com checklist de algoritmos)](criativo-e-jogos/rubik-space.md) — categoria: criativo-e-jogos
+- [Rubik Space (timer WCA de speedcubing com scrambles por variante, importação csTimer sem duplicar, gráficos PB/Mo3/Ao5/Ao12/Ao100, Coach IA sobre dados reais com respostas em Markdown formatado e tutoriais com checklist de algoritmos)](criativo-e-jogos/rubik-space.md) — categoria: criativo-e-jogos
 
 ### SEO
 
