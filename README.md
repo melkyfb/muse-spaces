@@ -34,6 +34,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 
 ### SEO
 
+- [Análise de Visitas (visitas, buscas, humano vs bot, países e gráficos por site)](seo/analise-de-visitas.md)
 - [Auto SEO Audit (fila e registro de execuções de auditoria técnica de SEO)](seo/auto-seo-audit.md)
 - [Website SEO Audit (auditorias técnicas, on-page e AI Search multi-cliente, bilíngue, relatórios white-label)](seo/website-seo-audit.md)
 
