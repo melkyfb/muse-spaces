@@ -33,6 +33,10 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Central SLU (abertura, contador, rotina fiscal e financeiro de uma SLU)](central-slu.md)
 - [Rubik Space (timer WCA de speedcubing com scrambles por variante, importação csTimer sem duplicar, gráficos PB/Mo3/Ao5/Ao12/Ao100, Coach IA sobre dados reais com respostas em Markdown formatado e tutoriais com checklist de algoritmos)](criativo-e-jogos/rubik-space.md) — categoria: criativo-e-jogos
 
+### Estudos
+
+- [Inglês B2→C1 (fala para entrevistas, vocabulário ativo e concordância: rotina diária de 20 min, repetição espaçada, gravação com transcrição e correção simples, simulador de entrevistas e progresso com erros repetidos)](estudos/ingles-b2-para-c1.md) — categoria: estudos
+
 ### SEO
 
 - [Análise de Visitas (visitas, buscas, humano vs bot, países e gráficos por site)](seo/analise-de-visitas.md)
