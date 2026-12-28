@@ -7,7 +7,6 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 ## Espaços
 
 - [Aprendizado 80/20](aprendizado-80-20.md)
-- [Procurando Emprego](procurando-emprego.md)
 - [Monitor Cívico (transparência municipal)](monitor-civico.md)
 - [Contas por E-mail](contas-por-e-mail.md)
 - [Simulador de Entrevistas com IA](simulador-de-entrevistas-com-ia.md)
@@ -32,6 +31,10 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [LinkedIn Refactor Pro (auditoria e refatoração do perfil ancorada em provas)](linkedin-refactor-pro.md)
 - [Central SLU (abertura, contador, rotina fiscal e financeiro de uma SLU)](central-slu.md)
 - [Rubik Space (timer WCA de speedcubing com scrambles por variante, importação csTimer sem duplicar, gráficos PB/Mo3/Ao5/Ao12/Ao100, Coach IA sobre dados reais com respostas em Markdown formatado e tutoriais com checklist de algoritmos)](criativo-e-jogos/rubik-space.md) — categoria: criativo-e-jogos
+
+### Carreira e emprego
+
+- [Procurando Emprego (painel de busca remota recriado do zero e vazio: radar de vagas de feeds públicos e Gmail somente-leitura com deduplicação, classificação por trilha com peso no título, compatibilidade transparente com penalidade de senioridade, higiene de links com vaga antiga/encerrada/verificação pendente e regra do site final, perfil verificado como fonte única de verdade sem inventar experiência, currículos por trilha no modelo tabular europeu sóbrio com PDF A4, rastreador de candidaturas com histórico e aprendizados, gerador por vaga em etapas com análise ATS honesta, simulador de entrevistas e backup JSON local; nunca envia candidatura automaticamente)](carreira-e-emprego/procurando-emprego.md) — categoria: carreira-e-emprego
 
 ### Estudos
 
