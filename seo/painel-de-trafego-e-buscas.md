@@ -58,10 +58,11 @@ Navegação e layout:
 A) Coleta híbrida (Upload local + Acesso direto via navegador):
 - Upload de arquivos JSON e CSV (exports de Google Search Console, GA4, Cloudflare Analytics, GitHub Pages, hospedagem compartilhada e planilhas próprias de vendas/acessos):
   - Pré-visualização antes de salvar, mapeamento assistido de colunas e detecção automática de duplicidades e períodos sobrepostos (permitindo mesclar sem duplicar ou substituir o período).
-- Acesso direto via navegador do Muse (modo estritamente somente leitura) aos painéis: GA4, Cloudflare, GitHub Pages, painel da hospedagem (e Google Search Console quando aplicável):
+- Acesso direto via navegador autenticado do usuário — o Chrome/Edge dele, já logado nos painéis — (modo estritamente somente leitura) aos painéis: GA4, Cloudflare, GitHub Pages, painel da hospedagem/HostGator, WordPress e Google Search Console. Nunca em navegador interno/nuvem sem sessão e sem fallback silencioso para essa rota; se a sessão no Chrome/Edge do usuário não estiver acessível, registrar a fonte como não lida, com o motivo, e entregar o restante. Fechar a aba ao terminar.
   - Exigir confirmação inline de autorização antes de iniciar qualquer coleta autenticada.
   - Autenticação segura: encaminhar usuário/senha ESTRITAMENTE ao formulário seguro (secure form) ou cofre de senhas nativo do Muse. Nunca gravar, exibir ou exportar credenciais, cookies ou tokens em texto puro no banco do Espaço, logs, contexto enviado à IA ou backups JSON.
-  - Fallback automático e transparente: se houver 2FA, CAPTCHA, SSO, bloqueio anti-bot ou indisponibilidade do cofre de senhas naquele fluxo, interromper com aviso claro e oferecer upload direto do export JSON/CSV.
+  - Se houver 2FA, CAPTCHA, SSO ou bloqueio anti-bot, interromper aquela fonte com aviso claro e oferecer upload direto do export JSON/CSV — sem cair para navegador interno/nuvem.
+  - Atualização agendada opcional (quando o usuário pedir): coleta somente leitura em horas redondas mais uma coleta diária deslocada (ex.: 09:20) para não colidir com a horária; trava anti-duplicidade — se uma coleta anterior ainda estiver rodando, pular a ocorrência e registrar; importar deduplicando; reportar só mudança relevante ou falha. Métrica derivada se valida contra a fonte antes de virar fato (agregação errada não é anomalia).
 
 B) Atuação da IA (tom analítico, técnico e direto — em 2 frentes):
 - Frente 1 (Insights automáticos): a partir dos dados reais agregados do domínio/período, apontar anomalias, diferenças entre mobile vs. desktop, janelas de maior conversão e oportunidades de palavras-chave com alta impressão e baixo CTR — sempre com selo "Interpretação da IA" separado dos números calculados.
