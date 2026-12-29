@@ -34,7 +34,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 
 ### Carreira e emprego
 
-- [Procurando Emprego (painel de busca remota recriado do zero e vazio: radar de vagas de feeds públicos e Gmail somente-leitura com deduplicação, classificação por trilha com peso no título, compatibilidade transparente com penalidade de senioridade, higiene de links com vaga antiga/encerrada/verificação pendente e regra do site final, perfil verificado como fonte única de verdade sem inventar experiência, currículos por trilha no modelo tabular europeu sóbrio com PDF A4, rastreador de candidaturas com histórico e aprendizados, gerador por vaga em etapas com análise ATS honesta, simulador de entrevistas e backup JSON local; nunca envia candidatura automaticamente)](carreira-e-emprego/procurando-emprego.md) — categoria: carreira-e-emprego
+- [Procurando Emprego (painel de busca remota recriado do zero e vazio: radar de vagas de feeds públicos e Gmail somente-leitura com deduplicação, classificação por trilha com peso no título, compatibilidade transparente com penalidade de senioridade, higiene de links com vaga antiga/encerrada/verificação pendente e regra do site final, perfil verificado como fonte única de verdade sem inventar experiência, currículos por trilha no modelo tabular europeu sóbrio com PDF A4, rastreador de candidaturas com histórico e aprendizados, gerador por vaga em etapas com análise ATS honesta, simulador de entrevistas, Auto Aplicar assistido pelo navegador do Muse (pré-requisitos de URL final válida, status Aberta e título idêntico, preenchimento só com fatos do perfil verificado, paradas human-in-the-loop para login/2FA/CAPTCHA/perguntas desconhecidas, trava no clique final com resumo e confirmação explícita, modo rascunho copiar/colar e log pós-aplicação com versão dos materiais e conferência do título da confirmação) e backup JSON local)](carreira-e-emprego/procurando-emprego.md) — categoria: carreira-e-emprego
 
 ### Estudos
 
@@ -45,6 +45,7 @@ Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar n
 - [Análise de Visitas (visitas, buscas, humano vs bot, países e gráficos por site)](seo/analise-de-visitas.md)
 - [Auto SEO Audit (fila e registro de execuções de auditoria técnica de SEO)](seo/auto-seo-audit.md)
 - [Website SEO Audit (auditorias técnicas, on-page e AI Search multi-cliente, bilíngue, relatórios white-label)](seo/website-seo-audit.md)
+- [Painel de Tráfego & Buscas (painel multi-site vazio de métricas fictícias, com domínios de exemplo trocáveis: visão geral com variação vs. período anterior, buscas & SEO com CTR/posição e oportunidades de alta impressão e baixo CTR, acessos & engajamento por canal/dispositivo, conversões adaptativas e-commerce vs. site/serviços, ciência de dados calculada no código separada da interpretação da IA, anomalias e hipóteses rastreáveis, importação JSON/CSV de Search Console/GA4/Cloudflare com pré-visualização e deduplicação, coleta autenticada somente leitura via cofre seguro com fallback para upload, relatório executivo em etapas salvas e backup JSON sem credenciais)](seo/painel-de-trafego-e-buscas.md) — categoria: seo
 
 ### Security
 

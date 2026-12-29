@@ -2,7 +2,7 @@
 
 ## O que é
 
-Painel pessoal e persistente, em português, para organizar e acelerar a busca por emprego remoto, com veracidade estrita, automação segura e revisão humana antes de qualquer candidatura: radar de vagas de feeds públicos e do e-mail, classificação por trilha de carreira com compatibilidade transparente, currículos por trilha ancorados num perfil verificado, rastreador de candidaturas, gerador de currículo/carta por vaga com análise ATS e simulador de entrevistas embutido. Começa vazio, sem vagas, empresas, candidaturas ou experiências fictícias, e nunca envia candidatura automaticamente.
+Painel pessoal e persistente, em português, para organizar e acelerar a busca por emprego remoto, com veracidade estrita, automação segura e revisão humana antes de qualquer candidatura: radar de vagas de feeds públicos e do e-mail, classificação por trilha de carreira com compatibilidade transparente, currículos por trilha ancorados num perfil verificado, rastreador de candidaturas, gerador de currículo/carta por vaga com análise ATS e simulador de entrevistas embutido. Começa vazio, sem vagas, empresas, candidaturas ou experiências fictícias. Inclui Auto Aplicar assistido pelo plugin de navegador do Muse: preenche o formulário final só com fatos comprovados do perfil verificado, pausa nas paradas de segurança e nunca clica no envio final sem confirmação explícita do usuário.
 
 Categoria: carreira-e-emprego
 
@@ -11,7 +11,7 @@ Categoria: carreira-e-emprego
 Copie o prompt abaixo e cole no seu assistente Muse:
 
 ```text
-Crie um espaço persistente em português chamado "Procurando Emprego": um painel pessoal para organizar e acelerar minha busca por emprego remoto, com foco em veracidade estrita, automação segura e revisão humana antes de qualquer candidatura. Deve funcionar bem no desktop e no celular.
+Crie um espaço persistente em português chamado "Procurando Emprego": um painel pessoal para organizar e acelerar minha busca por emprego remoto, com foco em veracidade estrita, automação segura, revisão humana antes de qualquer candidatura e Auto Aplicar assistido com trava no clique final (seção 6). Deve funcionar bem no desktop e no celular.
 
 Navegação e layout:
 - 5 abas limpas no topo: Radar de Vagas, Candidaturas, Gerador por Vaga, Perfil & Currículos e Entrevistas.
@@ -37,12 +37,12 @@ Navegação e layout:
   - Vagas com mais de 30 dias são marcadas automaticamente como "Antiga" e movidas para fora das listas principais (visíveis apenas por filtro).
   - Verificação diária de links: marcar como "Encerrada" ao detectar 404/410 ou aviso explícito de vaga fechada. Se o site bloquear o verificador (ex.: Cloudflare/403/login), marcar como "Verificação pendente" em vez de assumir encerramento.
   - Regra de ouro: uma vaga só conta como "Aberta" se estiver ativa no site final de candidatura, não apenas listada no agregador.
-- Filtros combináveis: trilha, faixa de compatibilidade (%), senioridade, fonte, status (Aberta, Antiga, Encerrada, Verificação pendente) e busca textual. Botões rápidos: "Gerar currículo/carta", "Mover para Candidaturas" e "Ocultar/Ignorar".
+- Filtros combináveis: trilha, faixa de compatibilidade (%), senioridade, fonte, status (Aberta, Antiga, Encerrada, Verificação pendente) e busca textual. Botões rápidos: "Gerar currículo/carta", "Auto Aplicar com IA" (seção 6, só com URL final válida e status "Aberta"), "Mover para Candidaturas" e "Ocultar/Ignorar".
 
 3. Candidaturas (Rastreador & Histórico):
 - Acompanhamento de vagas em pipeline ou tabela pesquisável com estados: Aplicada, Em processo, Em espera e Encerrada.
 - Campos por candidatura: empresa, título, trilha, compatibilidade (%), URL final, versão do currículo/carta enviada, data de aplicação, próxima etapa/follow-up, salário/moeda (opcional) e notas.
-- Histórico cronológico de movimentações (mudanças de status e datas).
+- Histórico cronológico de movimentações (mudanças de status e datas), incluindo o log de cada execução do Auto Aplicar (seção 6): data/hora, versão exata do currículo/carta, perguntas/respostas preenchidas e status da execução.
 - Ao mover uma candidatura para "Encerrada", abrir campo de motivo (desistência, sem retorno, rejeição, oferta aceita/recusada) e comentários de aprendizado para registrar lições práticas.
 
 4. Gerador por Vaga (Currículo, Carta & Análise ATS):
@@ -52,21 +52,43 @@ Navegação e layout:
   2. Currículo adaptado no mesmo modelo tabular europeu sóbrio, priorizando experiências e projetos reais mais relevantes para a vaga;
   3. Carta de apresentação objetiva, técnica e honesta, sem clichês genéricos.
 - Tudo gerado como rascunho para minha revisão e edição direta antes de exportar (PDF A4 limpo, Markdown ou copiar em 1 clique).
-- Regra inviolável: nunca enviar candidaturas automaticamente nem interagir com formulários externos de aplicação em meu nome.
+- Regra inviolável: os materiais são rascunho para minha revisão; o envio só acontece pelo Auto Aplicar assistido da seção 6, com preenchimento ancorado no Perfil Verificado, paradas de segurança e confirmação explícita minha antes do clique final. Nunca enviar candidatura automaticamente sem essa confirmação.
+- Logo após gerar os materiais, oferecer o botão "Auto Aplicar com IA" usando exatamente esta versão do currículo e da carta.
 
 5. Entrevistas (Simulador embutido):
 - Simulador de entrevistas vinculado à vaga ou trilha selecionada (usando a descrição da vaga e o meu Perfil Verificado como contexto).
 - Modos: Recrutador/RH, Técnica da trilha e Comportamental (estrutura STAR), em português ou inglês.
 - Fluxo interativo: uma pergunta por vez, feedback objetivo apontando pontos fortes, lacunas técnicas e sugestões de resposta mais claras ancoradas exclusivamente em experiências reais do meu perfil. Salvar histórico de simulações.
 
+6. Auto Aplicar com IA (Plugin de Navegador do Muse — Assistido):
+- Botão "Auto Aplicar com IA" disponível nos detalhes de qualquer vaga no Radar de Vagas, em Candidaturas e logo após gerar os materiais no Gerador por Vaga.
+- Pré-requisitos automáticos antes de abrir o navegador:
+  - Verificar se a vaga tem URL final válida e está com status "Aberta" (nunca iniciar em link 404/410 ou apenas no agregador). O título na página final precisa ser idêntico ao título exibido no painel; título divergente bloqueia o Auto Aplicar, remove o selo "Aberta" e volta a vaga para reverificação, nunca aplicar numa vaga diferente da exibida.
+  - Selecionar automaticamente o currículo adaptado e a carta de apresentação já gerados para esta vaga (ou oferecer gerá-los primeiro em 1 clique usando a trilha correspondente).
+  - Não duplicar: se a vaga já estiver em Candidaturas como "Aplicada" ou houver uma execução do Auto Aplicar em andamento/pausada para ela, avisar e oferecer retomar a execução existente em vez de iniciar outra.
+- Fluxo de execução via plugin do navegador do Muse:
+  1. Abrir o link final de candidatura (ex.: Greenhouse, Lever, Ashby, Workday, Gupy, site próprio da empresa).
+  2. Detectar e preencher automaticamente apenas campos com correspondência comprovada no meu Perfil Verificado e no pacote da vaga: nome profissional, e-mail/contatos atuais, links profissionais (LinkedIn, GitHub, portfólio), anexo do currículo em PDF A4 adaptado, carta de apresentação/mensagem e respostas a perguntas técnicas/experiência baseadas exclusivamente em fatos reais.
+  3. Respeitar privacidade: nunca preencher nem armazenar CPF/RG/passaporte, endereço residencial completo ou telefone antigo sem eu digitar manualmente na hora. Credenciais, cookies e tokens de login nunca são gravados no espaço, nos logs ou no backup.
+- Paradas obrigatórias de segurança (Human-in-the-Loop):
+  - Pausar imediatamente e me chamar para assumir o navegador quando encontrar: login/2FA, CAPTCHA/Cloudflare, upload bloqueado, perguntas legais/autorização de trabalho/patrocínio de visto ainda não cadastradas no perfil, ou qualquer campo obrigatório que não exista no meu Perfil Verificado.
+  - Nunca inventar resposta, métrica, tempo de experiência ou "Sim/Não" em perguntas desconhecidas; registrar a pergunta pendente para que eu responda e, opcionalmente, salve essa resposta no meu perfil para futuras vagas (só salvar com minha escolha explícita).
+- Trava do clique final (Configurável):
+  - Modo padrão ("Revisar antes de enviar"): preencher todo o formulário, gerar um resumo claro do que foi preenchido + alerta de qualquer campo incerto e PAUSAR antes de clicar no botão final de envio ("Submit/Enviar"), aguardando minha confirmação explícita. Sem essa confirmação, nada é enviado.
+  - Permitir alternar por vaga se desejo apenas gerar um rascunho de preenchimento para copiar/colar caso o site bloqueie o plugin do navegador.
+- Registro pós-aplicação (Logs e Rastreabilidade):
+  - Após o envio confirmado, mover a vaga automaticamente para a aba "Candidaturas" com status "Aplicada" (ela some do Radar, inclusive duplicatas da mesma vaga) e conferir o título na tela/e-mail de confirmação: se a confirmação trouxer título diferente do aplicado, marcar a candidatura como divergente/encerrada, me avisar com os dois títulos e não contar como aplicação válida.
+  - Salvar no histórico da candidatura: data/hora da aplicação, versão exata do currículo e carta enviados, resumo das perguntas/respostas preenchidas pelo bot e status da execução do plugin (Concluída, Pausada/Aguardando usuário ou Falha com fallback manual). Execução pausada ou interrompida fica retomável do ponto onde parou, sem repreencher nem reenviar o que já foi feito.
+
 Persistência e backup:
-- Salvar integralmente no servidor: Perfil Verificado, trilhas e currículos base, lista de filtros/bloqueios do Gmail, vagas coletadas e manuais, status de verificação de links, candidaturas com histórico e aprendizados, materiais gerados por vaga, histórico de entrevistas e preferências visuais.
-- Exportar e importar backup completo em JSON com validação de estrutura (nunca incluir tokens, senhas ou dados sensíveis) — o backup local é a proteção contra a perda do espaço: exporte após registrar candidaturas e materiais importantes.
+- Salvar integralmente no servidor: Perfil Verificado, trilhas e currículos base, lista de filtros/bloqueios do Gmail, vagas coletadas e manuais, status de verificação de links, candidaturas com histórico e aprendizados, materiais gerados por vaga, logs e estado retomável das execuções do Auto Aplicar (incluindo perguntas pendentes e respostas que eu optar por salvar no perfil), modo da trava do clique final, histórico de entrevistas e preferências visuais.
+- Exportar e importar backup completo em JSON com validação de estrutura (nunca incluir tokens, senhas, cookies, dados sensíveis nem valores que eu digitei manualmente durante um Auto Aplicar) — o backup local é a proteção contra a perda do espaço: exporte após registrar candidaturas e materiais importantes.
 - Atualizações futuras do espaço nunca devem apagar dados reais já salvos.
 
 Regras de ouro e travas de segurança:
 - Começar completamente vazio de vagas, empresas, candidaturas ou experiências fictícias (apenas com a estrutura de trilhas pronta para edição).
-- Zero alert(), confirm() ou prompt() nativos: usar toasts discretos de feedback e confirmações inline para exclusões e restauração de backup.
+- Zero alert(), confirm() ou prompt() nativos: usar toasts discretos de feedback e confirmações inline para exclusões, restauração de backup, paradas do Auto Aplicar e confirmação do clique final de envio.
+- Auto Aplicar nunca é envio automático: sem URL final válida com título idêntico e status "Aberta", sem materiais gerados/revisados e sem minha confirmação explícita no resumo final, o formulário não é submetido.
 
 Visual:
 - Visual limpo, minimalista e sóbrio com alternância de tema claro/escuro persistido (ou modo escuro como padrão: fundo preto OLED #050505 ou azul profundo/cinza ardósia #0b0f14, cartões #111827, bordas sutis #1f2937, texto #f3f4f6 e azul claro de destaque #60a5fa).
@@ -74,4 +96,4 @@ Visual:
 - Currículo exportado em PDF A4 sempre mantendo o modelo tabular europeu sóbrio (cabeçalho azul-marinho escuro, coluna lateral cinza-azulada clara e fundo branco na área principal), independentemente do tema ativo na tela.
 ```
 
-Depois de criado, importe suas referências reais em Perfil & Currículos, confira trilhas e senioridades, rode a primeira sincronização do Radar e exporte um backup JSON local. Teste o espaço e peça ajustes no chat até ficar do seu jeito.
+Depois de criado, importe suas referências reais em Perfil & Currículos, confira trilhas e senioridades, rode a primeira sincronização do Radar e exporte um backup JSON local. No primeiro Auto Aplicar, confira o resumo de preenchimento campo a campo antes de confirmar o envio e teste também o modo rascunho para copiar/colar. Teste o espaço e peça ajustes no chat até ficar do seu jeito.
