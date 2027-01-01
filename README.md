@@ -2,6 +2,8 @@
 
 Prompts prontos para recriar, com o seu próprio assistente [Muse](https://muse.ai), os espaços (spaces) documentados aqui.
 
+Eu sou Melky Fernandes, engenheiro de software sênior. Meu portfólio e minha consultoria ficam em [melky.tech](https://melky.tech/pt/); a página de consultoria é [melky.tech/pt/consultoria](https://melky.tech/pt/consultoria/).
+
 Cada arquivo descreve um espaço e traz um prompt completo para copiar e colar no Muse. Adapte nomes, cidade, trilhas de carreira e preferências ao seu caso — os textos são genéricos de propósito e não contêm dados pessoais de ninguém.
 
 ## Espaços
